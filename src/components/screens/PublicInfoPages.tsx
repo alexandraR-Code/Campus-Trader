@@ -31,7 +31,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   if (screen === 'about') {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 space-y-12">
         <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
           <p className="text-xs font-semibold text-[#047857] mb-2">Sobre Campus Trader</p>
           <h1 className="font-display text-3xl font-bold text-[#0B1F3A] mb-4 text-balance">
@@ -74,7 +74,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   if (screen === 'newsletters') {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="bg-white border border-slate-200 rounded-xl p-8">
           <p className="text-xs font-semibold text-[#047857] mb-2">Boletines semanales</p>
           <h1 className="font-display text-3xl font-bold text-[#0B1F3A] mb-3">
@@ -136,7 +136,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   if (screen === 'news') {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 space-y-6">
         <div>
           <p className="text-xs font-semibold text-[#047857] mb-2">Actualidad Financiera</p>
           <h1 className="font-display text-3xl font-bold text-[#0B1F3A]">Noticias y notas de mercado</h1>
@@ -167,7 +167,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   if (screen === 'careers') {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 space-y-6">
         <div>
           <p className="text-xs font-semibold text-[#047857] mb-2">Talento Campus Trader</p>
           <h1 className="font-display text-3xl font-bold text-[#0B1F3A] mb-2">Trabaja con nosotros</h1>
@@ -218,7 +218,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   if (screen === 'partner') {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
           <p className="text-xs font-semibold text-[#047857] mb-2">Programa de Aliados Comerciales</p>
           <h1 className="font-display text-3xl font-bold text-[#0B1F3A] mb-4 text-balance">
@@ -273,7 +273,7 @@ export const PublicInfoPages: React.FC<PublicInfoPagesProps> = ({
 
   // Contactanos
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-6">
           <div>

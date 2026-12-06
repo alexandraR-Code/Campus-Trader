@@ -10,7 +10,7 @@ interface PublicFooterProps {
 export const PublicFooter: React.FC<PublicFooterProps> = ({ onNavigate }) => {
   return (
     <footer className="bg-[#0B1F3A] text-slate-300 mt-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
           <BrandLogo variant="light" onClick={() => onNavigate('home')} />
           <p className="mt-4 text-sm text-slate-300 leading-relaxed">
@@ -122,7 +122,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ onNavigate }) => {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <p>© 2026 Campus Trader. Prototipo académico con datos de ejemplo.</p>
           <p>La formación bursátil tiene fines educativos y no constituye asesoría de inversión.</p>
         </div>

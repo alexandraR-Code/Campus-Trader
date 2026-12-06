@@ -24,7 +24,7 @@ export const PublicHomeScreen: React.FC<PublicHomeScreenProps> = ({
     <div>
       {/* Hero Principal */}
       <section className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-20">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="text-xs font-semibold text-[#047857] tracking-wide mb-3">
@@ -105,7 +105,7 @@ export const PublicHomeScreen: React.FC<PublicHomeScreenProps> = ({
       </section>
 
       {/* Cursos Destacados */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#047857] mb-2">Oferta Académica</p>
@@ -137,7 +137,7 @@ export const PublicHomeScreen: React.FC<PublicHomeScreenProps> = ({
 
       {/* Beneficios */}
       <section className="bg-white border-y border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-16">
           <div className="max-w-2xl mb-10">
             <p className="text-xs font-semibold text-[#047857] mb-2">Por qué Campus Trader</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A] text-balance">
@@ -165,7 +165,7 @@ export const PublicHomeScreen: React.FC<PublicHomeScreenProps> = ({
       </section>
 
       {/* Testimonios */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 py-16">
         <div className="max-w-2xl mb-10">
           <p className="text-xs font-semibold text-[#047857] mb-2">Resultados de alumnos</p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A] text-balance">
@@ -205,7 +205,7 @@ export const PublicHomeScreen: React.FC<PublicHomeScreenProps> = ({
       </section>
 
       {/* Banda final de accesos institucionales */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-4">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 pb-4">
         <div className="bg-[#0B1F3A] rounded-xl p-8 sm:p-10 text-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-balance mb-3">

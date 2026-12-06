@@ -79,7 +79,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10">
       <button
         type="button"
         onClick={onBack}

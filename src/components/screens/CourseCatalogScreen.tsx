@@ -37,7 +37,7 @@ export const CourseCatalogScreen: React.FC<CourseCatalogScreenProps> = ({
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12">
       <div className="max-w-2xl mb-8">
         <p className="text-xs font-semibold text-[#047857] mb-2">Catálogo Académico</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1F3A] mb-3 text-balance">

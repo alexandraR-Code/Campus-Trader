@@ -136,7 +136,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10">
       <button
         type="button"
         onClick={onBack}
