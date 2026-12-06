@@ -1,0 +1,149 @@
+export type ScreenId =
+  | 'home'
+  | 'catalog'
+  | 'course-detail'
+  | 'about'
+  | 'newsletters'
+  | 'news'
+  | 'careers'
+  | 'partner'
+  | 'contact'
+  | 'auth'
+  | 'checkout'
+  | 'classroom'
+  | 'seller'
+  | 'admin';
+
+export type CourseLevel = 'Inicial' | 'Intermedio' | 'Avanzado' | 'Ejecutivo';
+
+export interface LessonItem {
+  id: string;
+  number: number;
+  title: string;
+  duration: string;
+  summary: string;
+  previewAvailable?: boolean;
+}
+
+export interface ModuleItem {
+  id: string;
+  number: number;
+  title: string;
+  description: string;
+  lessons: LessonItem[];
+}
+
+export interface Course {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  level: CourseLevel;
+  instructor: string;
+  instructorRole: string;
+  image: string;
+  featured: boolean;
+  active: boolean;
+  fullPrice: number;
+  modulePrice: number;
+  lessonPrice: number;
+  totalModules: number;
+  totalLessons: number;
+  totalHours: string;
+  description: string;
+  outcomes: string[];
+  modules: ModuleItem[];
+}
+
+export type PurchaseScope = 'course' | 'module' | 'lesson';
+
+export interface CheckoutSelection {
+  courseId: string;
+  scope: PurchaseScope;
+  moduleId?: string;
+  lessonId?: string;
+  title: string;
+  subtitle: string;
+  price: number;
+}
+
+export type PaymentMethod = 'paypal' | 'payphone' | 'transferencia';
+
+export interface StudentRecord {
+  id: string;
+  name: string;
+  cedula: string;
+  email: string;
+  phone: string;
+  referralCodeUsed?: string;
+  accessCode: string;
+  purchasedCourseIds: string[];
+  purchasedModuleIds: string[];
+  completedLessonIds: string[];
+  joinedAt: string;
+}
+
+export interface CertificateRecord {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  studentName: string;
+  studentCedula: string;
+  issuedDate: string;
+  verificationCode: string;
+  hoursCompleted: string;
+  instructor: string;
+}
+
+export interface ClientLead {
+  id: string;
+  name: string;
+  email: string;
+  cedula: string;
+  registeredAt: string;
+  status: 'Registrado' | 'Compró';
+  coursePurchased?: string;
+  amountSpent?: number;
+}
+
+export interface CommissionRecord {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  clientName: string;
+  productTitle: string;
+  saleAmount: number;
+  commissionAmount: number;
+  date: string;
+  status: 'Pendiente' | 'Pagada';
+}
+
+export interface SellerProfile {
+  id: string;
+  name: string;
+  email: string;
+  cedula: string;
+  phone: string;
+  address: string;
+  referralCode: string;
+  bankName: string;
+  accountType: 'Ahorros' | 'Corriente';
+  accountNumber: string;
+  idCardVerified: boolean;
+  idPhotoSideA: string;
+  status: 'Activo' | 'En revisión';
+}
+
+export interface SaleRecord {
+  id: string;
+  studentName: string;
+  courseTitle: string;
+  scopeLabel: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
+  accessCode: string;
+  referralCode?: string;
+  date: string;
+}
+
+export type ActiveRole = 'guest' | 'student' | 'seller' | 'admin';

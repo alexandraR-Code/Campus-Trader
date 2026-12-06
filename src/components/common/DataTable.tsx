@@ -1,0 +1,73 @@
+import React from 'react';
+
+export interface TableColumn<T> {
+  key: string;
+  header: string;
+  align?: 'left' | 'right';
+  render: (row: T) => React.ReactNode;
+}
+
+interface DataTableProps<T> {
+  columns: TableColumn<T>[];
+  data: T[];
+  keyExtractor: (row: T) => string;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+export function DataTable<T>({
+  columns,
+  data,
+  keyExtractor,
+  emptyTitle = 'Sin registros disponibles',
+  emptyDescription = 'No hay elementos que coincidan con los criterios actuales.'
+}: DataTableProps<T>) {
+  if (data.length === 0) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
+        <p className="font-display text-base font-semibold text-[#1F2937]">{emptyTitle}</p>
+        <p className="text-sm text-[#6B7280] mt-1">{emptyDescription}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50/70">
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={`py-3.5 px-4 text-xs font-semibold text-[#6B7280] whitespace-nowrap ${
+                    col.align === 'right' ? 'text-right' : 'text-left'
+                  }`}
+                >
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-sm">
+            {data.map((row) => (
+              <tr key={keyExtractor(row)} className="hover:bg-slate-50/60 transition-colors">
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={`py-3.5 px-4 text-[#1F2937] ${
+                      col.align === 'right' ? 'text-right tabular-nums' : 'text-left'
+                    }`}
+                  >
+                    {col.render(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

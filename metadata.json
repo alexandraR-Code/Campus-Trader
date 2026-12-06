@@ -1,0 +1,6 @@
+{
+  "name": "Campus Trader",
+  "description": "Plataforma académica de trading con sitio informativo, catálogo de cursos, aula virtual, panel de vendedores y administración.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
