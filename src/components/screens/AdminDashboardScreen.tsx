@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Lock,
   Plus,
+  RotateCcw,
   ScrollText,
   Percent,
   Users
@@ -20,6 +21,7 @@ import {
   Course,
   CourseEditData,
   CourseLevel,
+  PaymentMethod,
   SaleRecord,
   SellerProfile,
   StudentRecord
@@ -46,6 +48,22 @@ interface AdminDashboardScreenProps {
   onLogout: () => void;
 }
 
+const MONTHS: Record<string, string> = {
+  ene: '01', feb: '02', mar: '03', abr: '04', may: '05', jun: '06',
+  jul: '07', ago: '08', sep: '09', oct: '10', nov: '11', dic: '12'
+};
+
+/** Convierte "05 Dic 2026" a "2026-12-05" para poder comparar con <input type="date">. */
+const toIsoDate = (label: string): string => {
+  const [d, m, y] = label.trim().split(/\s+/);
+  const month = MONTHS[(m ?? '').toLowerCase().slice(0, 3)];
+  if (!d || !month || !y) return '';
+  return `${y}-${month}-${d.padStart(2, '0')}`;
+};
+
+const normalize = (t: string) =>
+  t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 type AdminSection = 'reportes' | 'productos' | 'alumnos' | 'vendedores' | 'comisiones' | 'auditoria';
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
@@ -71,6 +89,12 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [section, setSection] = useState<AdminSection>('reportes');
 
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [studentCourse, setStudentCourse] = useState('todos');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [reportCourse, setReportCourse] = useState('todos');
+  const [reportMethod, setReportMethod] = useState<'todos' | PaymentMethod>('todos');
   const [auditFilter, setAuditFilter] = useState<'todas' | AuditAction>('todas');
   const emptyNewCourse = {
     title: '',
@@ -163,11 +187,55 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     );
   }
 
-  const totalSalesAmount = sales.reduce((acc, s) => acc + s.amount, 0);
-  const totalCommissionsPaid = commissions
+  const reportCourseTitle =
+    reportCourse === 'todos' ? '' : courses.find((c) => c.id === reportCourse)?.title ?? '';
+  const inRange = (label: string) => {
+    const iso = toIsoDate(label);
+    if (!iso) return true;
+    return (!dateFrom || iso >= dateFrom) && (!dateTo || iso <= dateTo);
+  };
+  const filteredSales = sales.filter(
+    (s) =>
+      inRange(s.date) &&
+      (reportCourse === 'todos' || s.courseTitle === reportCourseTitle) &&
+      (reportMethod === 'todos' || s.paymentMethod === reportMethod)
+  );
+  // Las comisiones no tienen método de pago: se filtran por fecha y curso.
+  const filteredCommissions = commissions.filter(
+    (c) =>
+      inRange(c.date) &&
+      (reportCourse === 'todos' || c.productTitle.startsWith(reportCourseTitle))
+  );
+  const reportFiltersActive =
+    !!dateFrom || !!dateTo || reportCourse !== 'todos' || reportMethod !== 'todos';
+  const clearReportFilters = () => {
+    setDateFrom('');
+    setDateTo('');
+    setReportCourse('todos');
+    setReportMethod('todos');
+  };
+
+  const query = normalize(studentSearch.trim());
+  const filteredStudents = students.filter((st) => {
+    const matchesText =
+      !query ||
+      normalize(st.name).includes(query) ||
+      normalize(st.email).includes(query) ||
+      st.cedula.includes(studentSearch.trim());
+    const course = courses.find((c) => c.id === studentCourse);
+    const matchesCourse =
+      studentCourse === 'todos' ||
+      st.purchasedCourseIds.includes(studentCourse) ||
+      (!!course && course.modules.some((m) => st.purchasedModuleIds.includes(m.id)));
+    return matchesText && matchesCourse;
+  });
+  const studentFiltersActive = !!studentSearch || studentCourse !== 'todos';
+
+  const totalSalesAmount = filteredSales.reduce((acc, s) => acc + s.amount, 0);
+  const totalCommissionsPaid = filteredCommissions
     .filter((c) => c.status === 'Pagada')
     .reduce((acc, c) => acc + c.commissionAmount, 0);
-  const totalCommissionsPending = commissions
+  const totalCommissionsPending = filteredCommissions
     .filter((c) => c.status === 'Pendiente')
     .reduce((acc, c) => acc + c.commissionAmount, 0);
 
@@ -438,6 +506,69 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     >
       {section === 'reportes' && (
         <div className="space-y-8">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Desde</label>
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Hasta</label>
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Curso</label>
+              <select
+                value={reportCourse}
+                onChange={(e) => setReportCourse(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm bg-white"
+              >
+                <option value="todos">Todos los cursos</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Método de pago</label>
+              <select
+                value={reportMethod}
+                onChange={(e) => setReportMethod(e.target.value as 'todos' | PaymentMethod)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm bg-white"
+              >
+                <option value="todos">Todos</option>
+                <option value="paypal">PayPal</option>
+                <option value="payphone">PayPhone</option>
+                <option value="transferencia">Transferencia</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={clearReportFilters}
+              disabled={!reportFiltersActive}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1F3A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Limpiar filtros</span>
+            </button>
+            {reportFiltersActive && (
+              <p className="text-xs text-[#6B7280] basis-full">
+                Totales calculados con los filtros aplicados. Las comisiones se filtran solo por fecha y curso.
+              </p>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-[#6B7280]">Ingresos totales registrados</p>
@@ -448,7 +579,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-[#6B7280]">Ventas confirmadas</p>
               <p className="font-display text-2xl font-bold text-[#047857] mt-1 tabular-nums">
-                {sales.length}
+                {filteredSales.length}
               </p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -471,8 +602,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </h2>
             <DataTable
               columns={saleColumns}
-              data={sales}
+              data={filteredSales}
               keyExtractor={(row) => row.id}
+              emptyTitle="Sin ventas para estos filtros"
+              emptyDescription="Ajusta el rango de fechas, el curso o el método de pago."
             />
           </div>
         </div>
@@ -752,16 +885,56 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         <div className="space-y-4">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
-              Registro de alumnos ({students.length})
+              Registro de alumnos ({filteredStudents.length}
+              {studentFiltersActive ? ` de ${students.length}` : ''})
             </h2>
             <p className="text-sm text-[#6B7280]">
               Cuentas verificadas por documento de identidad y accesos habilitados.
             </p>
           </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[220px]">
+              <label className="block text-xs text-[#6B7280] mb-1">Buscar</label>
+              <input
+                type="search"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Nombre, cédula o correo"
+                className="w-full px-3 py-1.5 rounded border border-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Curso comprado</label>
+              <select
+                value={studentCourse}
+                onChange={(e) => setStudentCourse(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm bg-white"
+              >
+                <option value="todos">Todos los cursos</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setStudentSearch('');
+                setStudentCourse('todos');
+              }}
+              disabled={!studentFiltersActive}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1F3A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Limpiar filtros</span>
+            </button>
+          </div>
           <DataTable
             columns={studentColumns}
-            data={students}
+            data={filteredStudents}
             keyExtractor={(row) => row.id}
+            emptyTitle="Ningún alumno coincide"
+            emptyDescription="Prueba con otro nombre, cédula, correo o curso."
           />
         </div>
       )}
