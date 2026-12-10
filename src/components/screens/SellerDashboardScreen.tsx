@@ -14,7 +14,7 @@ import {
   UserCheck,
   Users
 } from 'lucide-react';
-import { ClientLead, CommissionRecord, SaleRecord, SellerProfile, VisitRecord } from '../../types/campus';
+import { ClientLead, CommissionRecord, Course, SaleRecord, SellerProfile, VisitRecord } from '../../types/campus';
 import { ClientPaymentHistory } from '../common/ClientPaymentHistory';
 import { VisitorsReport } from '../common/VisitorsReport';
 import { DataTable, TableColumn } from '../common/DataTable';
@@ -24,6 +24,7 @@ interface SellerDashboardScreenProps {
   isAuthenticated: boolean;
   onAuthenticate: () => void;
   seller: SellerProfile;
+  courses: Course[];
   leads: ClientLead[];
   /** Solo compras referidas con el código de este vendedor. */
   sales: SaleRecord[];
@@ -42,6 +43,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   isAuthenticated,
   onAuthenticate,
   seller,
+  courses,
   leads,
   sales,
   visits,
@@ -58,6 +60,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
   const [leadFilter, setLeadFilter] = useState<'Todos' | 'Registrado' | 'Compró'>('Todos');
   const [leadSearch, setLeadSearch] = useState('');
+  const [leadInterest, setLeadInterest] = useState('todos');
 
   const [historyLead, setHistoryLead] = useState<ClientLead | null>(null);
   const [profileForm, setProfileForm] = useState<SellerProfile>(seller);
@@ -156,7 +159,8 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
       lead.name.toLowerCase().includes(q) ||
       lead.email.toLowerCase().includes(q) ||
       lead.cedula.includes(q);
-    return matchesStatus && matchesQuery;
+    const matchesInterest = leadInterest === 'todos' || lead.interestCourseId === leadInterest;
+    return matchesStatus && matchesQuery && matchesInterest;
   });
 
   const leadColumns: TableColumn<ClientLead>[] = [
@@ -174,6 +178,23 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
       key: 'cedula',
       header: 'Cédula',
       render: (row) => <span className="tabular-nums text-[#6B7280]">{row.cedula}</span>
+    },
+    {
+      key: 'interest',
+      header: 'Curso de interés',
+      render: (row) => {
+        const course = courses.find((c) => c.id === row.interestCourseId);
+        return course ? (
+          <div>
+            <p className="font-medium text-[#0B1F3A]">{course.title}</p>
+            <p className="text-xs text-[#6B7280]">
+              {row.interestSource === 'registro' ? 'Elegido al registrarse' : 'El que más vio'}
+            </p>
+          </div>
+        ) : (
+          <span className="text-[#6B7280]">—</span>
+        );
+      }
     },
     {
       key: 'date',
@@ -407,6 +428,18 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
                 </button>
               ))}
             </div>
+
+            <select
+              value={leadInterest}
+              onChange={(e) => setLeadInterest(e.target.value)}
+              aria-label="Filtrar por curso de interés"
+              className="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+            >
+              <option value="todos">Curso de interés: todos</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
+            </select>
 
             <input
               type="search"

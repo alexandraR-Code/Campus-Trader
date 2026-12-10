@@ -12,6 +12,8 @@ import {
 export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 'stu-1',
+    interestCourseId: 'course-forex',
+    interestSource: 'registro',
     name: 'Gabriel Torres Mendoza',
     cedula: '1724589012',
     email: 'gabriel.torres@ejemplo.com',
@@ -40,6 +42,8 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   },
   {
     id: 'stu-2',
+    interestCourseId: 'course-acciones',
+    interestSource: 'registro',
     name: 'Lucía Fernández Pardo',
     cedula: '0918456723',
     email: 'lucia.fernandez@ejemplo.com',
@@ -53,6 +57,8 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   },
   {
     id: 'stu-3',
+    interestCourseId: 'course-criptomonedas',
+    interestSource: 'visitas',
     name: 'Martín Benítez Rojas',
     cedula: '1719023481',
     email: 'martin.benitez@ejemplo.com',
@@ -65,6 +71,8 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   },
   {
     id: 'stu-4',
+    interestCourseId: 'course-trading-cero',
+    interestSource: 'registro',
     name: 'Paula Gómez Restrepo',
     cedula: '1014889231',
     email: 'paula.gomez@ejemplo.com',
@@ -78,6 +86,8 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   },
   {
     id: 'stu-5',
+    interestCourseId: 'course-criptomonedas',
+    interestSource: 'visitas',
     name: 'Carlos Andrade',
     cedula: '0912345678',
     email: 'carlos.andrade@ejemplo.com',
@@ -141,6 +151,8 @@ export const INITIAL_SELLER_PROFILES: SellerProfile[] = [
 export const INITIAL_SELLER_LEADS: ClientLead[] = [
   {
     id: 'lead-1',
+    interestCourseId: 'course-forex',
+    interestSource: 'registro',
     name: 'Gabriel Torres Mendoza',
     email: 'gabriel.torres@ejemplo.com',
     cedula: '1724589012',
@@ -151,6 +163,8 @@ export const INITIAL_SELLER_LEADS: ClientLead[] = [
   },
   {
     id: 'lead-2',
+    interestCourseId: 'course-acciones',
+    interestSource: 'registro',
     name: 'Lucía Fernández Pardo',
     email: 'lucia.fernandez@ejemplo.com',
     cedula: '0918456723',
@@ -161,6 +175,8 @@ export const INITIAL_SELLER_LEADS: ClientLead[] = [
   },
   {
     id: 'lead-3',
+    interestCourseId: 'course-coaching',
+    interestSource: 'visitas',
     name: 'Sebastián Mora Cevallos',
     email: 'sebastian.mora@ejemplo.com',
     cedula: '1728901134',
@@ -169,6 +185,8 @@ export const INITIAL_SELLER_LEADS: ClientLead[] = [
   },
   {
     id: 'lead-4',
+    interestCourseId: 'course-trading-cero',
+    interestSource: 'registro',
     name: 'Paula Gómez Restrepo',
     email: 'paula.gomez@ejemplo.com',
     cedula: '1014889231',
@@ -179,6 +197,8 @@ export const INITIAL_SELLER_LEADS: ClientLead[] = [
   },
   {
     id: 'lead-5',
+    interestCourseId: 'course-criptomonedas',
+    interestSource: 'registro',
     name: 'Diego Santamaría Luz',
     email: 'diego.santamaria@ejemplo.com',
     cedula: '1715548920',

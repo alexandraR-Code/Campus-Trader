@@ -102,6 +102,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [studentSearch, setStudentSearch] = useState('');
   const [studentCourse, setStudentCourse] = useState('todos');
+  const [studentInterest, setStudentInterest] = useState('todos');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [reportCourse, setReportCourse] = useState('todos');
@@ -400,9 +401,11 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       studentCourse === 'todos' ||
       st.purchasedCourseIds.includes(studentCourse) ||
       (!!course && course.modules.some((m) => st.purchasedModuleIds.includes(m.id)));
-    return matchesText && matchesCourse;
+    const matchesInterest = studentInterest === 'todos' || st.interestCourseId === studentInterest;
+    return matchesText && matchesCourse && matchesInterest;
   });
-  const studentFiltersActive = !!studentSearch || studentCourse !== 'todos';
+  const studentFiltersActive =
+    !!studentSearch || studentCourse !== 'todos' || studentInterest !== 'todos';
 
   const totalCommissionsPaid = filteredCommissions
     .filter((c) => c.status === 'Pagada')
@@ -532,6 +535,23 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       key: 'phone',
       header: 'Teléfono',
       render: (row) => <span className="tabular-nums text-[#6B7280]">{row.phone}</span>
+    },
+    {
+      key: 'interest',
+      header: 'Curso de interés',
+      render: (row) => {
+        const course = courses.find((c) => c.id === row.interestCourseId);
+        return course ? (
+          <div>
+            <p className="font-medium text-[#0B1F3A]">{course.title}</p>
+            <p className="text-xs text-[#6B7280]">
+              {row.interestSource === 'registro' ? 'Elegido al registrarse' : 'El que más vio'}
+            </p>
+          </div>
+        ) : (
+          <span className="text-[#6B7280]">—</span>
+        );
+      }
     },
     {
       key: 'courses',
@@ -1174,11 +1194,25 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 ))}
               </select>
             </div>
+            <div>
+              <label className="block text-xs text-[#6B7280] mb-1">Curso de interés</label>
+              <select
+                value={studentInterest}
+                onChange={(e) => setStudentInterest(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 text-sm bg-white"
+              >
+                <option value="todos">Todos los cursos</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </div>
             <button
               type="button"
               onClick={() => {
                 setStudentSearch('');
                 setStudentCourse('todos');
+                setStudentInterest('todos');
               }}
               disabled={!studentFiltersActive}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1F3A] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"

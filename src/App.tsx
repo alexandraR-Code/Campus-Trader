@@ -22,6 +22,7 @@ import {
   INITIAL_STUDENTS,
   INITIAL_VISITS
 } from './data/mockUsers';
+import { mostViewedCourseId } from './utils/interest';
 import {
   ActiveRole,
   AuditAction,
@@ -179,7 +180,15 @@ export default function App() {
     email: string;
     phone: string;
     referralCode?: string;
+    interestCourseId?: string;
   }) => {
+    // Curso de interés: el elegido al registrarse o, si no, el que más vio.
+    const interestCourseId = data.interestCourseId ?? mostViewedCourseId(visits, visitorId);
+    const interestSource = interestCourseId
+      ? data.interestCourseId
+        ? ('registro' as const)
+        : ('visitas' as const)
+      : undefined;
     const newId = `stu-${Date.now()}`;
     const newStudent: StudentRecord = {
       id: newId,
@@ -188,6 +197,8 @@ export default function App() {
       email: data.email,
       phone: data.phone,
       referralCodeUsed: data.referralCode,
+      interestCourseId,
+      interestSource,
       accessCode: `CT-ALUM-${Math.floor(1000 + Math.random() * 9000)}`,
       purchasedCourseIds: [],
       purchasedModuleIds: [],
@@ -208,6 +219,8 @@ export default function App() {
           email: data.email,
           cedula: data.cedula,
           registeredAt: '05 Dic 2026',
+          interestCourseId,
+          interestSource,
           status: 'Registrado'
         },
         ...prev
@@ -342,6 +355,8 @@ export default function App() {
             email: currentStudent.email,
             cedula: currentStudent.cedula,
             registeredAt: '05 Dic 2026',
+            interestCourseId: currentStudent.interestCourseId,
+            interestSource: currentStudent.interestSource,
             status: 'Compró',
             coursePurchased: course?.title ?? selection.title,
             amountSpent: selection.price
@@ -500,6 +515,7 @@ export default function App() {
           logAudit(primarySeller.email, 'Ingreso al panel', 'Ingreso al panel de vendedor');
         }}
         seller={primarySeller}
+        courses={courses}
         leads={sellerLeads}
         sales={sales.filter(
           (s) => s.referralCode?.toUpperCase() === primarySeller.referralCode.toUpperCase()
@@ -621,6 +637,7 @@ export default function App() {
           <AuthScreen
             initialTab={authTab}
             existingStudents={students}
+            courses={courses}
             onRegisterStudent={handleRegisterStudent}
             onLoginSuccess={handleLoginSuccess}
           />

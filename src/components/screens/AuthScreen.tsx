@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
-import { ActiveRole, StudentRecord } from '../../types/campus';
+import { ActiveRole, Course, StudentRecord } from '../../types/campus';
 
 interface AuthScreenProps {
   initialTab: 'login' | 'register';
   existingStudents: StudentRecord[];
+  courses: Course[];
   onRegisterStudent: (data: {
     name: string;
     cedula: string;
     email: string;
     phone: string;
     referralCode?: string;
+    interestCourseId?: string;
   }) => void;
   onLoginSuccess: (role: ActiveRole, email?: string) => void;
 }
@@ -18,6 +20,7 @@ interface AuthScreenProps {
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   initialTab,
   existingStudents,
+  courses,
   onRegisterStudent,
   onLoginSuccess
 }) => {
@@ -32,7 +35,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     email: '',
     phone: '',
     password: '',
-    referralCode: ''
+    referralCode: '',
+    interestCourseId: ''
   });
   const [regError, setRegError] = useState('');
 
@@ -81,7 +85,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       cedula: cleanCedula,
       email: regForm.email.trim(),
       phone: regForm.phone.trim(),
-      referralCode: regForm.referralCode.trim() || undefined
+      referralCode: regForm.referralCode.trim() || undefined,
+      interestCourseId: regForm.interestCourseId || undefined
     });
   };
 
@@ -326,6 +331,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     placeholder="Ej. PARTNER-CAMILO26"
                     className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#1F2937] mb-1.5">
+                    Curso de interés (opcional)
+                  </label>
+                  <select
+                    value={regForm.interestCourseId}
+                    onChange={(e) => setRegForm({ ...regForm, interestCourseId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                  >
+                    <option value="">Aún no lo sé</option>
+                    {courses
+                      .filter((c) => c.active)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>{c.title}</option>
+                      ))}
+                  </select>
                 </div>
               </div>
 

@@ -78,6 +78,9 @@ export interface CheckoutSelection {
 
 export type PaymentMethod = 'paypal' | 'payphone' | 'transferencia';
 
+/** De dónde salió el curso de interés. */
+export type InterestSource = 'registro' | 'visitas';
+
 export interface StudentRecord {
   id: string;
   name: string;
@@ -85,6 +88,9 @@ export interface StudentRecord {
   email: string;
   phone: string;
   referralCodeUsed?: string;
+  /** Curso de interés: el elegido al registrarse o, si no eligió, el más visto. */
+  interestCourseId?: string;
+  interestSource?: InterestSource;
   accessCode: string;
   purchasedCourseIds: string[];
   purchasedModuleIds: string[];
@@ -110,6 +116,8 @@ export interface ClientLead {
   email: string;
   cedula: string;
   registeredAt: string;
+  interestCourseId?: string;
+  interestSource?: InterestSource;
   status: 'Registrado' | 'Compró';
   coursePurchased?: string;
   amountSpent?: number;
