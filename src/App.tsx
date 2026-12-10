@@ -13,6 +13,7 @@ import { StudentClassroomScreen } from './components/screens/StudentClassroomScr
 import { INITIAL_COURSES } from './data/courses';
 import {
   DEFAULT_COMMISSION_RATE,
+  INITIAL_AUDIT_LOG,
   INITIAL_CERTIFICATES,
   INITIAL_COMMISSIONS,
   INITIAL_SALES,
@@ -22,11 +23,15 @@ import {
 } from './data/mockUsers';
 import {
   ActiveRole,
+  AuditAction,
+  AuditEntry,
   CertificateRecord,
   CheckoutSelection,
   ClientLead,
   CommissionRecord,
   Course,
+  CourseEditData,
+  CourseLevel,
   PaymentMethod,
   SaleRecord,
   ScreenId,
@@ -52,12 +57,27 @@ export default function App() {
   const [sales, setSales] = useState<SaleRecord[]>(INITIAL_SALES);
   const [commissionRate, setCommissionRate] = useState<number>(DEFAULT_COMMISSION_RATE);
 
+  const [auditLog, setAuditLog] = useState<AuditEntry[]>(INITIAL_AUDIT_LOG);
+  const [adminEmail, setAdminEmail] = useState('direccion@campustrader.edu');
+
   const [selectedCourseId, setSelectedCourseId] = useState<string>(INITIAL_COURSES[0].id);
   const [checkoutSelection, setCheckoutSelection] = useState<CheckoutSelection | null>(null);
 
   const currentStudent =
     students.find((s) => s.id === activeStudentId) ?? students[0];
   const primarySeller = sellers[0];
+
+  // Auditoría: solo se agregan registros (append-only); no hay API de edición ni borrado.
+  const logAudit = (actor: string, action: AuditAction, detail: string) => {
+    const entry: AuditEntry = Object.freeze({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: new Date().toISOString(),
+      actor,
+      action,
+      detail
+    });
+    setAuditLog((prev) => [entry, ...prev]);
+  };
 
   const navigateTo = (next: ScreenId) => {
     setScreen(next);
@@ -134,11 +154,15 @@ export default function App() {
     setActiveRole(role);
     if (role === 'seller') {
       setSellerAuthed(true);
+      logAudit(email ?? primarySeller.email, 'Ingreso al panel', 'Ingreso al panel de vendedor');
       navigateTo('seller');
       return;
     }
     if (role === 'admin') {
+      const adminUser = email?.trim() || adminEmail;
       setAdminAuthed(true);
+      setAdminEmail(adminUser);
+      logAudit(adminUser, 'Ingreso al panel', 'Ingreso al panel de administrador');
       navigateTo('admin');
       return;
     }
@@ -273,33 +297,103 @@ export default function App() {
     );
   };
 
-  const handleUpdateCoursePricing = (
-    courseId: string,
-    fullPrice: number,
-    modulePrice: number,
-    lessonPrice: number,
-    active: boolean
-  ) => {
-    setCourses((prev) =>
-      prev.map((c) =>
-        c.id === courseId ? { ...c, fullPrice, modulePrice, lessonPrice, active } : c
-      )
+  const handleUpdateCourse = (courseId: string, next: CourseEditData) => {
+    const prev = courses.find((c) => c.id === courseId);
+    if (!prev) return;
+
+    const priceChanges: string[] = [];
+    if (prev.fullPrice !== next.fullPrice)
+      priceChanges.push(`curso $${prev.fullPrice} → $${next.fullPrice}`);
+    if (prev.modulePrice !== next.modulePrice)
+      priceChanges.push(`módulo $${prev.modulePrice} → $${next.modulePrice}`);
+    if (prev.lessonPrice !== next.lessonPrice)
+      priceChanges.push(`clase $${prev.lessonPrice} → $${next.lessonPrice}`);
+
+    const edits: string[] = [];
+    if (prev.title !== next.title) edits.push(`título "${prev.title}" → "${next.title}"`);
+    if (prev.subtitle !== next.subtitle) edits.push('subtítulo modificado');
+    if (prev.active !== next.active)
+      edits.push(next.active ? 'publicado en el catálogo' : 'ocultado del catálogo');
+
+    setCourses((list) => list.map((c) => (c.id === courseId ? { ...c, ...next } : c)));
+
+    if (priceChanges.length > 0)
+      logAudit(adminEmail, 'Cambio de precio', `${next.title}: ${priceChanges.join(', ')}`);
+    if (edits.length > 0)
+      logAudit(adminEmail, 'Edición de producto', `${prev.title}: ${edits.join('; ')}`);
+  };
+
+  const handleCreateCourse = (data: CourseEditData & { level: CourseLevel; instructor: string }) => {
+    const id = `course-${Date.now()}`;
+    const base = courses[0];
+    const newCourse: Course = {
+      id,
+      slug: data.title
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, ''),
+      title: data.title,
+      subtitle: data.subtitle,
+      level: data.level,
+      instructor: data.instructor,
+      instructorRole: 'Instructor Campus Trader',
+      image: base.image,
+      featured: false,
+      active: data.active,
+      fullPrice: data.fullPrice,
+      modulePrice: data.modulePrice,
+      lessonPrice: data.lessonPrice,
+      totalModules: 0,
+      totalLessons: 0,
+      totalHours: '0 h',
+      description: data.subtitle,
+      outcomes: [],
+      modules: []
+    };
+    setCourses((list) => [newCourse, ...list]);
+    logAudit(
+      adminEmail,
+      'Alta de producto',
+      `${data.title} (${data.level}) · curso $${data.fullPrice}, módulo $${data.modulePrice}, clase $${data.lessonPrice} · ${data.active ? 'publicado' : 'oculto'}`
     );
   };
 
+  const handleUpdateCommissionRate = (rate: number) => {
+    if (rate !== commissionRate)
+      logAudit(adminEmail, 'Cambio de comisión', `Porcentaje de comisión ${commissionRate}% → ${rate}%`);
+    setCommissionRate(rate);
+  };
+
   const handleMarkCommissionPaid = (commissionId: string) => {
+    const target = commissions.find((c) => c.id === commissionId);
+    if (!target || target.status === 'Pagada') return;
     setCommissions((prev) =>
       prev.map((c) => (c.id === commissionId ? { ...c, status: 'Pagada' } : c))
+    );
+    logAudit(
+      adminEmail,
+      'Pago de comisión',
+      `$${target.commissionAmount.toFixed(2)} a ${target.sellerName} por venta de "${target.productTitle}" (cliente: ${target.clientName})`
     );
   };
 
   const handleToggleSellerStatus = (sellerId: string) => {
+    const target = sellers.find((sel) => sel.id === sellerId);
+    if (!target) return;
+    const approving = target.status !== 'Activo';
     setSellers((prev) =>
       prev.map((sel) =>
-        sel.id === sellerId
-          ? { ...sel, status: sel.status === 'Activo' ? 'En revisión' : 'Activo' }
-          : sel
+        sel.id === sellerId ? { ...sel, status: approving ? 'Activo' : 'En revisión' } : sel
       )
+    );
+    logAudit(
+      adminEmail,
+      approving ? 'Aprobación de vendedor' : 'Suspensión de vendedor',
+      approving
+        ? `${target.name} (${target.referralCode}) aprobado: En revisión → Activo`
+        : `${target.name} (${target.referralCode}) devuelto a revisión: Activo → En revisión`
     );
   };
 
@@ -333,6 +427,7 @@ export default function App() {
         onAuthenticate={() => {
           setSellerAuthed(true);
           setActiveRole('seller');
+          logAudit(primarySeller.email, 'Ingreso al panel', 'Ingreso al panel de vendedor');
         }}
         seller={primarySeller}
         leads={sellerLeads}
@@ -355,9 +450,11 @@ export default function App() {
     return (
       <AdminDashboardScreen
         isAuthenticated={adminAuthed}
-        onAuthenticate={() => {
+        onAuthenticate={(email) => {
           setAdminAuthed(true);
           setActiveRole('admin');
+          setAdminEmail(email);
+          logAudit(email, 'Ingreso al panel', 'Ingreso al panel de administrador');
         }}
         courses={courses}
         students={students}
@@ -365,8 +462,10 @@ export default function App() {
         sales={sales}
         commissions={commissions}
         commissionRate={commissionRate}
-        onUpdateCoursePricing={handleUpdateCoursePricing}
-        onUpdateCommissionRate={setCommissionRate}
+        auditLog={auditLog}
+        onUpdateCourse={handleUpdateCourse}
+        onCreateCourse={handleCreateCourse}
+        onUpdateCommissionRate={handleUpdateCommissionRate}
         onMarkCommissionPaid={handleMarkCommissionPaid}
         onToggleSellerStatus={handleToggleSellerStatus}
         onBackToSite={() => navigateTo('home')}

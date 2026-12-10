@@ -8,12 +8,18 @@ import {
   DollarSign,
   GraduationCap,
   Lock,
+  Plus,
+  ScrollText,
   Percent,
   Users
 } from 'lucide-react';
 import {
+  AuditAction,
+  AuditEntry,
   CommissionRecord,
   Course,
+  CourseEditData,
+  CourseLevel,
   SaleRecord,
   SellerProfile,
   StudentRecord
@@ -23,20 +29,16 @@ import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
 
 interface AdminDashboardScreenProps {
   isAuthenticated: boolean;
-  onAuthenticate: () => void;
+  onAuthenticate: (email: string) => void;
   courses: Course[];
   students: StudentRecord[];
   sellers: SellerProfile[];
   sales: SaleRecord[];
   commissions: CommissionRecord[];
   commissionRate: number;
-  onUpdateCoursePricing: (
-    courseId: string,
-    fullPrice: number,
-    modulePrice: number,
-    lessonPrice: number,
-    active: boolean
-  ) => void;
+  auditLog: readonly AuditEntry[];
+  onUpdateCourse: (courseId: string, data: CourseEditData) => void;
+  onCreateCourse: (data: CourseEditData & { level: CourseLevel; instructor: string }) => void;
   onUpdateCommissionRate: (newRate: number) => void;
   onMarkCommissionPaid: (commissionId: string) => void;
   onToggleSellerStatus: (sellerId: string) => void;
@@ -44,7 +46,7 @@ interface AdminDashboardScreenProps {
   onLogout: () => void;
 }
 
-type AdminSection = 'reportes' | 'productos' | 'alumnos' | 'vendedores' | 'comisiones';
+type AdminSection = 'reportes' | 'productos' | 'alumnos' | 'vendedores' | 'comisiones' | 'auditoria';
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   isAuthenticated,
@@ -55,7 +57,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   sales,
   commissions,
   commissionRate,
-  onUpdateCoursePricing,
+  auditLog,
+  onUpdateCourse,
+  onCreateCourse,
   onUpdateCommissionRate,
   onMarkCommissionPaid,
   onToggleSellerStatus,
@@ -67,7 +71,22 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [section, setSection] = useState<AdminSection>('reportes');
 
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
+  const [auditFilter, setAuditFilter] = useState<'todas' | AuditAction>('todas');
+  const emptyNewCourse = {
+    title: '',
+    subtitle: '',
+    level: 'Inicial' as CourseLevel,
+    instructor: '',
+    fullPrice: 100,
+    modulePrice: 30,
+    lessonPrice: 5,
+    active: false
+  };
+  const [showNewCourse, setShowNewCourse] = useState(false);
+  const [newCourse, setNewCourse] = useState(emptyNewCourse);
   const [priceDraft, setPriceDraft] = useState({
+    title: '',
+    subtitle: '',
     fullPrice: 0,
     modulePrice: 0,
     lessonPrice: 0,
@@ -103,7 +122,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onAuthenticate();
+              onAuthenticate(adminUser.trim());
             }}
             className="space-y-4"
           >
@@ -157,7 +176,59 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     { id: 'productos', label: 'Productos y precios', icon: <BookOpen className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'alumnos', label: 'Alumnos', icon: <GraduationCap className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'vendedores', label: 'Vendedores', icon: <Users className="w-4 h-4" strokeWidth={1.75} /> },
-    { id: 'comisiones', label: 'Comisiones', icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} /> }
+    { id: 'comisiones', label: 'Comisiones', icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} /> },
+    { id: 'auditoria', label: 'Auditoría', icon: <ScrollText className="w-4 h-4" strokeWidth={1.75} /> }
+  ];
+
+  const auditActions: AuditAction[] = [
+    'Cambio de precio',
+    'Alta de producto',
+    'Edición de producto',
+    'Aprobación de vendedor',
+    'Suspensión de vendedor',
+    'Pago de comisión',
+    'Cambio de comisión',
+    'Ingreso al panel'
+  ];
+  const visibleAudit =
+    auditFilter === 'todas' ? auditLog : auditLog.filter((a) => a.action === auditFilter);
+
+  const auditColumns: TableColumn<AuditEntry>[] = [
+    {
+      key: 'when',
+      header: 'Fecha y hora',
+      render: (row) => (
+        <span className="tabular-nums text-[#6B7280] whitespace-nowrap">
+          {new Date(row.timestamp).toLocaleString('es-EC', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          })}
+        </span>
+      )
+    },
+    {
+      key: 'actor',
+      header: 'Usuario',
+      render: (row) => <span className="font-medium text-[#0B1F3A]">{row.actor}</span>
+    },
+    {
+      key: 'action',
+      header: 'Acción',
+      render: (row) => (
+        <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-xs font-semibold text-[#0B1F3A] whitespace-nowrap">
+          {row.action}
+        </span>
+      )
+    },
+    {
+      key: 'detail',
+      header: 'Detalle',
+      render: (row) => <span className="text-[#1F2937]">{row.detail}</span>
+    }
   ];
 
   const saleColumns: TableColumn<SaleRecord>[] = [
@@ -418,6 +489,109 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </p>
           </div>
 
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowNewCourse((v) => !v)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B1F3A] text-white text-xs font-medium hover:bg-[#132F54] cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-[#F5B700]" strokeWidth={1.75} />
+              <span>Nuevo producto</span>
+            </button>
+          </div>
+
+          {showNewCourse && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onCreateCourse({
+                  ...newCourse,
+                  title: newCourse.title.trim(),
+                  subtitle: newCourse.subtitle.trim(),
+                  instructor: newCourse.instructor.trim()
+                });
+                setNewCourse(emptyNewCourse);
+                setShowNewCourse(false);
+              }}
+              className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-[#6B7280] mb-1">Título</label>
+                <input
+                  required
+                  value={newCourse.title}
+                  onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })}
+                  className="w-full px-3 py-2 rounded border border-slate-200 text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-[#6B7280] mb-1">Descripción corta</label>
+                <input
+                  required
+                  value={newCourse.subtitle}
+                  onChange={(e) => setNewCourse({ ...newCourse, subtitle: e.target.value })}
+                  className="w-full px-3 py-2 rounded border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#6B7280] mb-1">Instructor</label>
+                <input
+                  required
+                  value={newCourse.instructor}
+                  onChange={(e) => setNewCourse({ ...newCourse, instructor: e.target.value })}
+                  className="w-full px-3 py-2 rounded border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#6B7280] mb-1">Nivel</label>
+                <select
+                  value={newCourse.level}
+                  onChange={(e) => setNewCourse({ ...newCourse, level: e.target.value as CourseLevel })}
+                  className="w-full px-3 py-2 rounded border border-slate-200 text-sm bg-white"
+                >
+                  {(['Inicial', 'Intermedio', 'Avanzado', 'Ejecutivo'] as CourseLevel[]).map((l) => (
+                    <option key={l} value={l}>{l}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
+                {(
+                  [
+                    ['fullPrice', 'Curso ($)'],
+                    ['modulePrice', 'Módulo ($)'],
+                    ['lessonPrice', 'Clase ($)']
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key}>
+                    <label className="block text-xs text-[#6B7280] mb-1">{label}</label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={newCourse[key]}
+                      onChange={(e) => setNewCourse({ ...newCourse, [key]: Number(e.target.value) })}
+                      className="w-24 px-2.5 py-1.5 rounded border border-slate-200 text-sm tabular-nums"
+                    />
+                  </div>
+                ))}
+                <label className="inline-flex items-center gap-1.5 text-xs text-[#1F2937] pb-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newCourse.active}
+                    onChange={(e) => setNewCourse({ ...newCourse, active: e.target.checked })}
+                  />
+                  <span>Publicar de inmediato</span>
+                </label>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-medium hover:bg-[#065F46] cursor-pointer"
+                >
+                  Crear producto
+                </button>
+              </div>
+            </form>
+          )}
+
           <div className="space-y-4">
             {courses.map((course) => {
               const isEditing = editingCourseId === course.id;
@@ -431,9 +605,28 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                       <p className="text-xs text-[#6B7280]">
                         Nivel {course.level} · {course.totalModules} módulos · {course.totalLessons} clases
                       </p>
-                      <h3 className="font-display text-base font-semibold text-[#0B1F3A]">
-                        {course.title}
-                      </h3>
+                      {isEditing ? (
+                        <div className="space-y-2 mt-1">
+                          <input
+                            type="text"
+                            value={priceDraft.title}
+                            onChange={(e) => setPriceDraft({ ...priceDraft, title: e.target.value })}
+                            aria-label="Título del producto"
+                            className="w-full sm:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-sm font-semibold"
+                          />
+                          <input
+                            type="text"
+                            value={priceDraft.subtitle}
+                            onChange={(e) => setPriceDraft({ ...priceDraft, subtitle: e.target.value })}
+                            aria-label="Subtítulo del producto"
+                            className="w-full sm:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-xs"
+                          />
+                        </div>
+                      ) : (
+                        <h3 className="font-display text-base font-semibold text-[#0B1F3A]">
+                          {course.title}
+                        </h3>
+                      )}
                     </div>
 
                     {!isEditing ? (
@@ -462,6 +655,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                           onClick={() => {
                             setEditingCourseId(course.id);
                             setPriceDraft({
+                              title: course.title,
+                              subtitle: course.subtitle,
                               fullPrice: course.fullPrice,
                               modulePrice: course.modulePrice,
                               lessonPrice: course.lessonPrice,
@@ -470,7 +665,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                           }}
                           className="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1F3A] hover:bg-slate-50 cursor-pointer"
                         >
-                          Editar precios
+                          Editar producto
                         </button>
                       </div>
                     ) : (
@@ -524,13 +719,12 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            onUpdateCoursePricing(
-                              course.id,
-                              priceDraft.fullPrice,
-                              priceDraft.modulePrice,
-                              priceDraft.lessonPrice,
-                              priceDraft.active
-                            );
+                            if (!priceDraft.title.trim()) return;
+                            onUpdateCourse(course.id, {
+                              ...priceDraft,
+                              title: priceDraft.title.trim(),
+                              subtitle: priceDraft.subtitle.trim()
+                            });
                             setEditingCourseId(null);
                           }}
                           className="px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-medium hover:bg-[#065F46] cursor-pointer"
@@ -652,6 +846,39 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               keyExtractor={(row) => row.id}
             />
           </div>
+        </div>
+      )}
+
+      {section === 'auditoria' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
+                Auditoría ({visibleAudit.length})
+              </h2>
+              <p className="text-sm text-[#6B7280]">
+                Historial de acciones importantes. Solo lectura: los registros no se pueden editar ni borrar.
+              </p>
+            </div>
+            <select
+              value={auditFilter}
+              onChange={(e) => setAuditFilter(e.target.value as 'todas' | AuditAction)}
+              aria-label="Filtrar por acción"
+              className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+            >
+              <option value="todas">Todas las acciones</option>
+              {auditActions.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </div>
+          <DataTable
+            columns={auditColumns}
+            data={visibleAudit as AuditEntry[]}
+            keyExtractor={(row) => row.id}
+            emptyTitle="Aún no hay acciones registradas"
+            emptyDescription="Las acciones del panel aparecerán aquí con fecha, usuario y detalle."
+          />
         </div>
       )}
     </SidebarLayout>

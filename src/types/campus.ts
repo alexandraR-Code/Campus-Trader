@@ -55,6 +55,15 @@ export interface Course {
   modules: ModuleItem[];
 }
 
+export interface CourseEditData {
+  title: string;
+  subtitle: string;
+  fullPrice: number;
+  modulePrice: number;
+  lessonPrice: number;
+  active: boolean;
+}
+
 export type PurchaseScope = 'course' | 'module' | 'lesson';
 
 export interface CheckoutSelection {
@@ -147,3 +156,23 @@ export interface SaleRecord {
 }
 
 export type ActiveRole = 'guest' | 'student' | 'seller' | 'admin';
+
+export type AuditAction =
+  | 'Cambio de precio'
+  | 'Alta de producto'
+  | 'Edición de producto'
+  | 'Aprobación de vendedor'
+  | 'Suspensión de vendedor'
+  | 'Pago de comisión'
+  | 'Cambio de comisión'
+  | 'Ingreso al panel';
+
+/** Registro inmutable: solo se crea, nunca se edita ni se borra. */
+export interface AuditEntry {
+  readonly id: string;
+  /** Marca de tiempo ISO 8601 */
+  readonly timestamp: string;
+  readonly actor: string;
+  readonly action: AuditAction;
+  readonly detail: string;
+}

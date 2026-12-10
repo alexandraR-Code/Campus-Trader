@@ -1,4 +1,5 @@
 import {
+  AuditEntry,
   CertificateRecord,
   ClientLead,
   CommissionRecord,
@@ -254,3 +255,22 @@ export const INITIAL_SALES: SaleRecord[] = [
 ];
 
 export const DEFAULT_COMMISSION_RATE = 15;
+
+/** Historial de auditoría de ejemplo (datos precargados). */
+export const INITIAL_AUDIT_LOG: AuditEntry[] = [
+  { id: 'aud-seed-12-08-083000', timestamp: '2026-12-08T08:30:00-05:00', actor: 'direccion@campustrader.edu', action: 'Ingreso al panel', detail: 'Ingreso al panel de administrador' },
+  { id: 'aud-seed-12-07-095527', timestamp: '2026-12-07T09:55:27-05:00', actor: 'direccion@campustrader.edu', action: 'Pago de comisión', detail: '$18.00 a Mariana Velasco Ortiz por venta de "Forex y divisas — Curso completo" (cliente: Lucía Paredes)' },
+  { id: 'aud-seed-12-04-174002', timestamp: '2026-12-04T17:40:02-05:00', actor: 'direccion@campustrader.edu', action: 'Edición de producto', detail: 'Acciones: título "Acciones USA" → "Acciones"; ocultado del catálogo' },
+  { id: 'aud-seed-12-03-100314', timestamp: '2026-12-03T10:03:14-05:00', actor: 'direccion@campustrader.edu', action: 'Cambio de precio', detail: 'Forex y divisas: clase $14 → $12' },
+  { id: 'aud-seed-12-02-152748', timestamp: '2026-12-02T15:27:48-05:00', actor: 'direccion@campustrader.edu', action: 'Pago de comisión', detail: '$24.00 a Camilo Navarro Suárez por venta de "Trading desde cero — Curso completo" (cliente: Gabriel Torres)' },
+  { id: 'aud-seed-11-30-082231', timestamp: '2026-11-30T08:22:31-05:00', actor: 'direccion@campustrader.edu', action: 'Aprobación de vendedor', detail: 'Mariana Velasco Ortiz (PARTNER-MARIANA) aprobado: En revisión → Activo' },
+  { id: 'aud-seed-11-30-081056', timestamp: '2026-11-30T08:10:56-05:00', actor: 'direccion@campustrader.edu', action: 'Ingreso al panel', detail: 'Ingreso al panel de administrador' },
+  { id: 'aud-seed-11-27-114509', timestamp: '2026-11-27T11:45:09-05:00', actor: 'direccion@campustrader.edu', action: 'Suspensión de vendedor', detail: 'Mariana Velasco Ortiz (PARTNER-MARIANA) devuelto a revisión: Activo → En revisión' },
+  { id: 'aud-seed-11-25-160211', timestamp: '2026-11-25T16:02:11-05:00', actor: 'direccion@campustrader.edu', action: 'Cambio de comisión', detail: 'Porcentaje de comisión 8% → 10%' },
+  { id: 'aud-seed-11-23-091840', timestamp: '2026-11-23T09:18:40-05:00', actor: 'direccion@campustrader.edu', action: 'Cambio de precio', detail: 'Trading desde cero: curso $220 → $240, módulo $65 → $75' },
+  { id: 'aud-seed-11-20-143022', timestamp: '2026-11-20T14:30:22-05:00', actor: 'direccion@campustrader.edu', action: 'Aprobación de vendedor', detail: 'Mariana Velasco Ortiz (PARTNER-MARIANA) aprobado: En revisión → Activo' },
+  { id: 'aud-seed-11-18-101205', timestamp: '2026-11-18T10:12:05-05:00', actor: 'camilo.navarro@ejemplo.com', action: 'Ingreso al panel', detail: 'Ingreso al panel de vendedor' },
+  { id: 'aud-seed-11-16-090547', timestamp: '2026-11-16T09:05:47-05:00', actor: 'direccion@campustrader.edu', action: 'Edición de producto', detail: 'Criptomonedas: subtítulo modificado; publicado en el catálogo' },
+  { id: 'aud-seed-11-16-085133', timestamp: '2026-11-16T08:51:33-05:00', actor: 'direccion@campustrader.edu', action: 'Alta de producto', detail: 'Criptomonedas (Intermedio) · curso $180, módulo $55, clase $9 · oculto' },
+  { id: 'aud-seed-11-16-084210', timestamp: '2026-11-16T08:42:10-05:00', actor: 'direccion@campustrader.edu', action: 'Ingreso al panel', detail: 'Ingreso al panel de administrador' },
+];
