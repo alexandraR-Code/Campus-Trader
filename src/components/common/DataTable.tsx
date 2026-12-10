@@ -13,6 +13,7 @@ interface DataTableProps<T> {
   keyExtractor: (row: T) => string;
   emptyTitle?: string;
   emptyDescription?: string;
+  onRowClick?: (row: T) => void;
 }
 
 export function DataTable<T>({
@@ -20,7 +21,8 @@ export function DataTable<T>({
   data,
   keyExtractor,
   emptyTitle = 'Sin registros disponibles',
-  emptyDescription = 'No hay elementos que coincidan con los criterios actuales.'
+  emptyDescription = 'No hay elementos que coincidan con los criterios actuales.',
+  onRowClick
 }: DataTableProps<T>) {
   if (data.length === 0) {
     return (
@@ -52,7 +54,24 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
             {data.map((row) => (
-              <tr key={keyExtractor(row)} className="hover:bg-slate-50/60 transition-colors">
+              <tr
+                key={keyExtractor(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
+                tabIndex={onRowClick ? 0 : undefined}
+                className={`hover:bg-slate-50/60 transition-colors ${
+                  onRowClick ? 'cursor-pointer focus:outline-none focus:bg-slate-50' : ''
+                }`}
+              >
                 {columns.map((col) => (
                   <td
                     key={col.key}

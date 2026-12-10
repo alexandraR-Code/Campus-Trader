@@ -209,6 +209,36 @@ export const INITIAL_COMMISSIONS: CommissionRecord[] = [
 
 export const INITIAL_SALES: SaleRecord[] = [
   {
+    id: 'sale-107',
+    studentName: 'Paula Gómez Restrepo',
+    courseTitle: 'Forex y divisas',
+    scopeLabel: 'Módulo individual',
+    amount: 95,
+    paymentMethod: 'payphone',
+    accessCode: 'CT-2026-1107-MOD',
+    date: '06 Dic 2026'
+  },
+  {
+    id: 'sale-106',
+    studentName: 'Gabriel Torres Mendoza',
+    courseTitle: 'Acciones',
+    scopeLabel: 'Clase suelta',
+    amount: 16,
+    paymentMethod: 'paypal',
+    accessCode: 'CT-2026-1106-LES',
+    date: '05 Dic 2026'
+  },
+  {
+    id: 'sale-105',
+    studentName: 'Carlos Andrade',
+    courseTitle: 'Trading desde cero',
+    scopeLabel: 'Módulo individual',
+    amount: 75,
+    paymentMethod: 'transferencia',
+    accessCode: 'CT-2026-1105-MOD',
+    date: '20 Nov 2026'
+  },
+  {
     id: 'sale-104',
     studentName: 'Paula Gómez Restrepo',
     courseTitle: 'Trading desde cero',
