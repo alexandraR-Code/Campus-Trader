@@ -5,7 +5,8 @@ import {
   CommissionRecord,
   SaleRecord,
   SellerProfile,
-  StudentRecord
+  StudentRecord,
+  VisitRecord
 } from '../types/campus';
 
 export const INITIAL_STUDENTS: StudentRecord[] = [
@@ -303,4 +304,24 @@ export const INITIAL_AUDIT_LOG: AuditEntry[] = [
   { id: 'aud-seed-11-16-090547', timestamp: '2026-11-16T09:05:47-05:00', actor: 'direccion@campustrader.edu', action: 'Edición de producto', detail: 'Coaching y liderazgo: subtítulo modificado; publicado en el catálogo' },
   { id: 'aud-seed-11-16-085133', timestamp: '2026-11-16T08:51:33-05:00', actor: 'direccion@campustrader.edu', action: 'Alta de producto', detail: 'Coaching y liderazgo (Ejecutivo) · curso $280, módulo $98, clase $14 · oculto' },
   { id: 'aud-seed-11-16-084210', timestamp: '2026-11-16T08:42:10-05:00', actor: 'direccion@campustrader.edu', action: 'Ingreso al panel', detail: 'Ingreso al panel de administrador' },
+];
+
+/** Visitas de ejemplo (datos precargados). Las de visitantes que compraron no se muestran en el reporte. */
+export const INITIAL_VISITS: VisitRecord[] = [
+  { id: 'vis-seed-16', timestamp: '2026-12-09T20:14:05-05:00', visitorId: 'V-8K2M', page: 'Checkout', courseId: 'course-forex', courseTitle: 'Forex y divisas', registered: false, purchased: false },
+  { id: 'vis-seed-15', timestamp: '2026-12-09T20:11:48-05:00', visitorId: 'V-8K2M', page: 'Detalle de curso', courseId: 'course-forex', courseTitle: 'Forex y divisas', registered: false, purchased: false },
+  { id: 'vis-seed-14', timestamp: '2026-12-09T20:09:30-05:00', visitorId: 'V-8K2M', page: 'Catálogo', registered: false, purchased: false },
+  { id: 'vis-seed-13', timestamp: '2026-12-09T11:32:10-05:00', visitorId: 'V-3Q7D', page: 'Detalle de curso', courseId: 'course-criptomonedas', courseTitle: 'Criptomonedas', registered: true, purchased: false, referralCode: 'PARTNER-MARIANA' },
+  { id: 'vis-seed-12', timestamp: '2026-12-09T11:29:44-05:00', visitorId: 'V-3Q7D', page: 'Inicio', registered: true, purchased: false, referralCode: 'PARTNER-MARIANA' },
+  { id: 'vis-seed-11', timestamp: '2026-12-08T16:05:21-05:00', visitorId: 'V-5T9R', page: 'Detalle de curso', courseId: 'course-trading-cero', courseTitle: 'Trading desde cero', registered: false, purchased: false, referralCode: 'PARTNER-CAMILO26' },
+  { id: 'vis-seed-10', timestamp: '2026-12-08T16:02:03-05:00', visitorId: 'V-5T9R', page: 'Inicio', registered: false, purchased: false, referralCode: 'PARTNER-CAMILO26' },
+  { id: 'vis-seed-09', timestamp: '2026-12-07T09:48:55-05:00', visitorId: 'V-1N6X', page: 'Detalle de curso', courseId: 'course-acciones', courseTitle: 'Acciones', registered: true, purchased: false, referralCode: 'PARTNER-CAMILO26' },
+  { id: 'vis-seed-08', timestamp: '2026-12-07T09:45:12-05:00', visitorId: 'V-1N6X', page: 'Catálogo', registered: true, purchased: false, referralCode: 'PARTNER-CAMILO26' },
+  { id: 'vis-seed-07', timestamp: '2026-12-06T21:20:40-05:00', visitorId: 'V-7B4Z', page: 'Detalle de curso', courseId: 'course-coaching', courseTitle: 'Coaching y liderazgo', registered: false, purchased: false },
+  { id: 'vis-seed-06', timestamp: '2026-12-06T21:18:02-05:00', visitorId: 'V-7B4Z', page: 'Inicio', registered: false, purchased: false },
+  { id: 'vis-seed-05', timestamp: '2026-12-05T13:55:33-05:00', visitorId: 'V-2H8W', page: 'Programa de socios', registered: false, purchased: false, referralCode: 'PARTNER-MARIANA' },
+  { id: 'vis-seed-04', timestamp: '2026-12-04T10:41:09-05:00', visitorId: 'V-9C3L', page: 'Detalle de curso', courseId: 'course-trading-cero', courseTitle: 'Trading desde cero', registered: false, purchased: false },
+  { id: 'vis-seed-03', timestamp: '2026-12-04T10:38:27-05:00', visitorId: 'V-9C3L', page: 'Catálogo', registered: false, purchased: false },
+  { id: 'vis-seed-02', timestamp: '2026-12-02T18:12:50-05:00', visitorId: 'V-6F1P', page: 'Detalle de curso', courseId: 'course-forex', courseTitle: 'Forex y divisas', registered: true, purchased: false },
+  { id: 'vis-seed-01', timestamp: '2026-11-30T15:27:16-05:00', visitorId: 'V-4D5J', page: 'Contacto', registered: false, purchased: false },
 ];

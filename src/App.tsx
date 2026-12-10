@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PublicFooter } from './components/layout/PublicFooter';
 import { PublicNavbar } from './components/layout/PublicNavbar';
 import { AdminDashboardScreen } from './components/screens/AdminDashboardScreen';
@@ -19,7 +19,8 @@ import {
   INITIAL_SALES,
   INITIAL_SELLER_LEADS,
   INITIAL_SELLER_PROFILES,
-  INITIAL_STUDENTS
+  INITIAL_STUDENTS,
+  INITIAL_VISITS
 } from './data/mockUsers';
 import {
   ActiveRole,
@@ -36,7 +37,8 @@ import {
   SaleRecord,
   ScreenId,
   SellerProfile,
-  StudentRecord
+  StudentRecord,
+  VisitRecord
 } from './types/campus';
 
 export default function App() {
@@ -60,6 +62,24 @@ export default function App() {
   const [auditLog, setAuditLog] = useState<AuditEntry[]>(INITIAL_AUDIT_LOG);
   const [adminEmail, setAdminEmail] = useState('direccion@campustrader.edu');
 
+  const [visits, setVisits] = useState<VisitRecord[]>(INITIAL_VISITS);
+  // Identificador anónimo del visitante (solo dura la sesión del navegador).
+  const [visitorId] = useState<string>(() => {
+    try {
+      const saved = sessionStorage.getItem('ct-visitor');
+      if (saved) return saved;
+      const fresh = `V-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      sessionStorage.setItem('ct-visitor', fresh);
+      return fresh;
+    } catch {
+      return `V-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    }
+  });
+  const visitorRef = useRef<string | undefined>(
+    new URLSearchParams(window.location.search).get('ref')?.toUpperCase() || undefined
+  );
+  const lastVisitKey = useRef('');
+
   const [selectedCourseId, setSelectedCourseId] = useState<string>(INITIAL_COURSES[0].id);
   const [checkoutSelection, setCheckoutSelection] = useState<CheckoutSelection | null>(null);
 
@@ -79,7 +99,53 @@ export default function App() {
     setAuditLog((prev) => [entry, ...prev]);
   };
 
-  const navigateTo = (next: ScreenId) => {
+  const TRACKED_PAGES: Partial<Record<ScreenId, string>> = {
+    home: 'Inicio',
+    catalog: 'Catálogo',
+    'course-detail': 'Detalle de curso',
+    checkout: 'Checkout',
+    about: 'Nosotros',
+    newsletters: 'Boletines',
+    news: 'Noticias',
+    careers: 'Carreras',
+    partner: 'Programa de socios',
+    contact: 'Contacto'
+  };
+
+  // Registra la visita a una página pública (los portales internos no cuentan).
+  const trackVisit = (page: ScreenId, courseId?: string) => {
+    const label = TRACKED_PAGES[page];
+    if (!label) return;
+    const course = courseId ? courses.find((c) => c.id === courseId) : undefined;
+    const key = `${page}:${course?.id ?? ''}`;
+    if (key === lastVisitKey.current) return;
+    lastVisitKey.current = key;
+    setVisits((prev) => [
+      {
+        id: `vis-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        timestamp: new Date().toISOString(),
+        visitorId,
+        page: label,
+        courseId: course?.id,
+        courseTitle: course?.title,
+        registered: false,
+        purchased: false,
+        referralCode: visitorRef.current
+      },
+      ...prev
+    ]);
+  };
+
+  useEffect(() => {
+    trackVisit('home');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const markVisitor = (patch: Partial<Pick<VisitRecord, 'registered' | 'purchased'>>) =>
+    setVisits((prev) => prev.map((v) => (v.visitorId === visitorId ? { ...v, ...patch } : v)));
+
+  const navigateTo = (next: ScreenId, courseId?: string) => {
+    trackVisit(next, courseId ?? (next === 'course-detail' ? selectedCourseId : undefined));
     setScreen(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -91,7 +157,7 @@ export default function App() {
 
   const openCourseDetail = (courseId: string) => {
     setSelectedCourseId(courseId);
-    navigateTo('course-detail');
+    navigateTo('course-detail', courseId);
   };
 
   const quickBuyCourse = (courseId: string) => {
@@ -104,7 +170,7 @@ export default function App() {
       subtitle: `${course.totalModules} módulos · ${course.totalLessons} clases grabadas`,
       price: course.fullPrice
     });
-    navigateTo('checkout');
+    navigateTo('checkout', course.id);
   };
 
   const handleRegisterStudent = (data: {
@@ -129,6 +195,7 @@ export default function App() {
       joinedAt: '05 Dic 2026'
     };
 
+    markVisitor({ registered: true });
     setStudents((prev) => [newStudent, ...prev]);
     setActiveStudentId(newId);
     setActiveRole('student');
@@ -180,6 +247,7 @@ export default function App() {
     method: PaymentMethod,
     referralCode?: string
   ): string => {
+    markVisitor({ registered: true, purchased: true });
     const accessCode = `CT-${Math.floor(1000 + Math.random() * 9000)}-${selection.scope
       .slice(0, 3)
       .toUpperCase()}`;
@@ -431,6 +499,9 @@ export default function App() {
         }}
         seller={primarySeller}
         leads={sellerLeads}
+        visits={visits.filter(
+          (v) => v.referralCode?.toUpperCase() === primarySeller.referralCode.toUpperCase()
+        )}
         commissions={commissions}
         commissionRate={commissionRate}
         onUpdateSellerProfile={(updated) =>
@@ -460,6 +531,7 @@ export default function App() {
         students={students}
         sellers={sellers}
         sales={sales}
+        visits={visits}
         commissions={commissions}
         commissionRate={commissionRate}
         auditLog={auditLog}
@@ -521,7 +593,7 @@ export default function App() {
             onBack={() => navigateTo('catalog')}
             onProceedCheckout={(selection) => {
               setCheckoutSelection(selection);
-              navigateTo('checkout');
+              navigateTo('checkout', selection.courseId);
             }}
           />
         )}

@@ -176,3 +176,22 @@ export interface AuditEntry {
   readonly action: AuditAction;
   readonly detail: string;
 }
+
+/**
+ * Visita anónima al sitio público. Datos capturados (sin información personal):
+ * - visitorId: identificador aleatorio guardado en sessionStorage (no es cédula, correo ni IP)
+ * - timestamp, página vista y, si aplica, el curso
+ * - registered / purchased: se actualizan si ese mismo visitante se registra o compra
+ * - referralCode: código del vendedor si llegó con un enlace ?ref=CODIGO
+ */
+export interface VisitRecord {
+  id: string;
+  timestamp: string;
+  visitorId: string;
+  page: string;
+  courseId?: string;
+  courseTitle?: string;
+  registered: boolean;
+  purchased: boolean;
+  referralCode?: string;
+}

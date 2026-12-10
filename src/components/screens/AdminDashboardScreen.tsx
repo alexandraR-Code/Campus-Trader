@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Lock,
   Plus,
+  Eye,
   Receipt,
   X,
   RotateCcw,
@@ -28,9 +29,11 @@ import {
   PaymentMethod,
   SaleRecord,
   SellerProfile,
-  StudentRecord
+  StudentRecord,
+  VisitRecord
 } from '../../types/campus';
 import { exportReportCsv, exportReportPdf, ReportBreakdownRow, ReportData } from '../../utils/reportExport';
+import { VisitorsReport } from '../common/VisitorsReport';
 import { DataTable, TableColumn } from '../common/DataTable';
 import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
 
@@ -41,6 +44,7 @@ interface AdminDashboardScreenProps {
   students: StudentRecord[];
   sellers: SellerProfile[];
   sales: SaleRecord[];
+  visits: VisitRecord[];
   commissions: CommissionRecord[];
   commissionRate: number;
   auditLog: readonly AuditEntry[];
@@ -69,7 +73,7 @@ const toIsoDate = (label: string): string => {
 const normalize = (t: string) =>
   t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-type AdminSection = 'reportes' | 'productos' | 'alumnos' | 'vendedores' | 'comisiones' | 'ventas' | 'auditoria';
+type AdminSection = 'reportes' | 'productos' | 'alumnos' | 'vendedores' | 'comisiones' | 'ventas' | 'visitantes' | 'auditoria';
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   isAuthenticated,
@@ -78,6 +82,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   students,
   sellers,
   sales,
+  visits,
   commissions,
   commissionRate,
   auditLog,
@@ -389,6 +394,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     { id: 'vendedores', label: 'Vendedores', icon: <Users className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'comisiones', label: 'Comisiones', icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'ventas', label: 'Ventas', icon: <Receipt className="w-4 h-4" strokeWidth={1.75} /> },
+    { id: 'visitantes', label: 'Visitantes', icon: <Eye className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'auditoria', label: 'Auditoría', icon: <ScrollText className="w-4 h-4" strokeWidth={1.75} /> }
   ];
 
@@ -1414,6 +1420,16 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </div>
           );
         })()}
+
+      {section === 'visitantes' && (
+        <VisitorsReport
+          visits={visits}
+          showSeller
+          sellerNameByCode={(code) =>
+            sellers.find((sel) => sel.referralCode.toUpperCase() === code.toUpperCase())?.name
+          }
+        />
+      )}
 
       {section === 'auditoria' && (
         <div className="space-y-4">

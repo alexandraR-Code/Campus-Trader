@@ -7,13 +7,15 @@ import {
   Clock,
   Copy,
   DollarSign,
+  Eye,
   FileImage,
   LayoutDashboard,
   Lock,
   UserCheck,
   Users
 } from 'lucide-react';
-import { ClientLead, CommissionRecord, SellerProfile } from '../../types/campus';
+import { ClientLead, CommissionRecord, SellerProfile, VisitRecord } from '../../types/campus';
+import { VisitorsReport } from '../common/VisitorsReport';
 import { DataTable, TableColumn } from '../common/DataTable';
 import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
 
@@ -22,6 +24,8 @@ interface SellerDashboardScreenProps {
   onAuthenticate: () => void;
   seller: SellerProfile;
   leads: ClientLead[];
+  /** Solo visitas que llegaron con el código de este vendedor. */
+  visits: VisitRecord[];
   commissions: CommissionRecord[];
   commissionRate: number;
   onUpdateSellerProfile: (updated: SellerProfile) => void;
@@ -29,13 +33,14 @@ interface SellerDashboardScreenProps {
   onLogout: () => void;
 }
 
-type SellerSection = 'resumen' | 'clientes' | 'comisiones' | 'perfil';
+type SellerSection = 'resumen' | 'clientes' | 'visitantes' | 'comisiones' | 'perfil';
 
 export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   isAuthenticated,
   onAuthenticate,
   seller,
   leads,
+  visits,
   commissions,
   commissionRate,
   onUpdateSellerProfile,
@@ -246,6 +251,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   const sidebarItems: SidebarItem[] = [
     { id: 'resumen', label: 'Resumen', icon: <LayoutDashboard className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'clientes', label: 'Mis clientes', icon: <Users className="w-4 h-4" strokeWidth={1.75} /> },
+    { id: 'visitantes', label: 'Visitantes', icon: <Eye className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'comisiones', label: 'Comisiones', icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'perfil', label: 'Mi perfil', icon: <UserCheck className="w-4 h-4" strokeWidth={1.75} /> }
   ];
@@ -413,6 +419,8 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
           />
         </div>
       )}
+
+      {section === 'visitantes' && <VisitorsReport visits={visits} />}
 
       {section === 'comisiones' && (
         <div className="space-y-5">
