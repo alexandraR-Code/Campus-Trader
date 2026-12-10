@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   Clock,
   DollarSign,
+  Download,
+  FileText,
   GraduationCap,
   Lock,
   Plus,
@@ -26,6 +28,7 @@ import {
   SellerProfile,
   StudentRecord
 } from '../../types/campus';
+import { exportReportCsv, exportReportPdf, ReportBreakdownRow, ReportData } from '../../utils/reportExport';
 import { DataTable, TableColumn } from '../common/DataTable';
 import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
 
@@ -215,6 +218,61 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     setReportMethod('todos');
   };
 
+  const methodLabels: Record<PaymentMethod, string> = {
+    paypal: 'PayPal',
+    payphone: 'PayPhone',
+    transferencia: 'Transferencia'
+  };
+  const groupSales = (keyOf: (s: SaleRecord) => string): ReportBreakdownRow[] => {
+    const map = new Map<string, ReportBreakdownRow>();
+    filteredSales.forEach((s) => {
+      const label = keyOf(s);
+      const row = map.get(label) ?? { label, count: 0, amount: 0 };
+      row.count += 1;
+      row.amount += s.amount;
+      map.set(label, row);
+    });
+    return [...map.values()].sort((a, b) => b.amount - a.amount);
+  };
+  const salesByCourse = groupSales((s) => s.courseTitle);
+  const salesByMethod = groupSales((s) => methodLabels[s.paymentMethod] ?? s.paymentMethod);
+  const totalSalesAmount = filteredSales.reduce((acc, s) => acc + s.amount, 0);
+  const averageTicket = filteredSales.length ? totalSalesAmount / filteredSales.length : 0;
+
+  const filtersLabel = reportFiltersActive
+    ? [
+        dateFrom && `desde ${dateFrom}`,
+        dateTo && `hasta ${dateTo}`,
+        reportCourse !== 'todos' && `curso: ${reportCourseTitle}`,
+        reportMethod !== 'todos' && `método: ${methodLabels[reportMethod]}`
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : 'Sin filtros (todas las ventas)';
+
+  const buildReport = (): ReportData => ({
+    generatedAt: new Date().toLocaleString('es-EC'),
+    filtersLabel,
+    totals: {
+      salesAmount: totalSalesAmount,
+      salesCount: filteredSales.length,
+      averageTicket,
+      commissionsPaid: totalCommissionsPaid,
+      commissionsPending: totalCommissionsPending
+    },
+    byCourse: salesByCourse,
+    byMethod: salesByMethod,
+    sales: filteredSales.map((s) => ({
+      date: s.date,
+      student: s.studentName,
+      product: s.courseTitle,
+      scope: s.scopeLabel,
+      method: methodLabels[s.paymentMethod] ?? s.paymentMethod,
+      accessCode: s.accessCode,
+      amount: s.amount
+    }))
+  });
+
   const query = normalize(studentSearch.trim());
   const filteredStudents = students.filter((st) => {
     const matchesText =
@@ -231,7 +289,6 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   });
   const studentFiltersActive = !!studentSearch || studentCourse !== 'todos';
 
-  const totalSalesAmount = filteredSales.reduce((acc, s) => acc + s.amount, 0);
   const totalCommissionsPaid = filteredCommissions
     .filter((c) => c.status === 'Pagada')
     .reduce((acc, c) => acc + c.commissionAmount, 0);
@@ -569,9 +626,34 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">Resumen de ventas</h2>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => exportReportCsv(buildReport())}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1F3A] text-white text-xs font-medium hover:bg-[#132F54] cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-[#F5B700]" strokeWidth={1.75} />
+                <span>Exportar CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!exportReportPdf(buildReport()))
+                    alert('El navegador bloqueó la ventana emergente. Permítela para exportar a PDF.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1F3A] text-white text-xs font-medium hover:bg-[#132F54] cursor-pointer"
+              >
+                <FileText className="w-4 h-4 text-[#F5B700]" strokeWidth={1.75} />
+                <span>Exportar PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Ingresos totales registrados</p>
+              <p className="text-xs text-[#6B7280]">Ventas totales</p>
               <p className="font-display text-2xl font-bold text-[#0B1F3A] mt-1 tabular-nums">
                 ${totalSalesAmount.toFixed(2)}
               </p>
@@ -583,22 +665,81 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               </p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Comisiones pagadas</p>
+              <p className="text-xs text-[#6B7280]">Ticket promedio</p>
               <p className="font-display text-2xl font-bold text-[#0B1F3A] mt-1 tabular-nums">
-                ${totalCommissionsPaid.toFixed(2)}
+                ${averageTicket.toFixed(2)}
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Comisiones por pagar</p>
-              <p className="font-display text-2xl font-bold text-[#B45309] mt-1 tabular-nums">
-                ${totalCommissionsPending.toFixed(2)}
-              </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {(
+              [
+                ['Ventas por curso', salesByCourse],
+                ['Ventas por método de pago', salesByMethod]
+              ] as const
+            ).map(([title, rows]) => (
+              <div key={title} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+                <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">{title}</h3>
+                {rows.length === 0 ? (
+                  <p className="text-xs text-[#6B7280]">Sin ventas para estos filtros.</p>
+                ) : (
+                  rows.map((row) => (
+                    <div key={row.label}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-[#1F2937]">
+                          {row.label} <span className="text-[#6B7280]">({row.count})</span>
+                        </span>
+                        <span className="font-semibold text-[#0B1F3A] tabular-nums">
+                          ${row.amount.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#047857]"
+                          style={{
+                            width: `${totalSalesAmount ? (row.amount / totalSalesAmount) * 100 : 0}%`
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            ))}
+
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">
+                Comisiones: pendientes vs pagadas
+              </h3>
+              {(() => {
+                const total = totalCommissionsPaid + totalCommissionsPending;
+                const paidPct = total ? (totalCommissionsPaid / total) * 100 : 0;
+                return (
+                  <>
+                    <div className="h-3 rounded-full bg-[#B45309]/25 overflow-hidden">
+                      <div className="h-full bg-[#047857]" style={{ width: `${paidPct}%` }} />
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#047857] font-semibold">
+                        Pagadas ${totalCommissionsPaid.toFixed(2)}
+                      </span>
+                      <span className="text-[#B45309] font-semibold">
+                        Pendientes ${totalCommissionsPending.toFixed(2)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#6B7280]">
+                      {total ? `${paidPct.toFixed(0)}% liquidado del total generado` : 'Sin comisiones en este rango.'}
+                    </p>
+                  </>
+                );
+              })()}
             </div>
           </div>
 
           <div className="space-y-3">
             <h2 className="font-display text-base font-semibold text-[#0B1F3A]">
-              Reporte de ventas recientes
+              Detalle de ventas
             </h2>
             <DataTable
               columns={saleColumns}
