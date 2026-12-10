@@ -3,9 +3,11 @@ import React from 'react';
 interface BrandLogoProps {
   variant?: 'dark' | 'light';
   onClick?: () => void;
+  /** Clases extra para el texto de la marca (p. ej. para ocultarlo en un menú minimizado). */
+  textClassName?: string;
 }
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'dark', onClick }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'dark', onClick, textClassName = '' }) => {
   const textColor = variant === 'light' ? 'text-white' : 'text-[#0B1F3A]';
   const strokeColor = variant === 'light' ? '#FFFFFF' : '#0B1F3A';
   const chartColor = variant === 'light' ? '#F5B700' : '#047857';
@@ -55,7 +57,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'dark', onClick 
           strokeLinejoin="round"
         />
       </svg>
-      <span className={`font-display text-lg tracking-tight ${textColor}`}>
+      <span className={`font-display text-lg tracking-tight ${textColor} ${textClassName}`}>
         <span className="font-normal">Campus</span>{' '}
         <span className="font-bold">Trader</span>
       </span>
