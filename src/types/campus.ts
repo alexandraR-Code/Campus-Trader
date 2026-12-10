@@ -143,6 +143,8 @@ export interface SellerProfile {
   status: 'Activo' | 'En revisión';
 }
 
+export type SalePaymentStatus = 'Pagado' | 'Pendiente' | 'Reembolsado';
+
 export interface SaleRecord {
   id: string;
   studentName: string;
@@ -152,6 +154,8 @@ export interface SaleRecord {
   paymentMethod: PaymentMethod;
   accessCode: string;
   referralCode?: string;
+  /** Pagado = cobrado; Pendiente = por verificar (p. ej. transferencia); Reembolsado = devuelto. */
+  status: SalePaymentStatus;
   date: string;
 }
 

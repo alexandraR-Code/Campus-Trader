@@ -14,7 +14,8 @@ import {
   UserCheck,
   Users
 } from 'lucide-react';
-import { ClientLead, CommissionRecord, SellerProfile, VisitRecord } from '../../types/campus';
+import { ClientLead, CommissionRecord, SaleRecord, SellerProfile, VisitRecord } from '../../types/campus';
+import { ClientPaymentHistory } from '../common/ClientPaymentHistory';
 import { VisitorsReport } from '../common/VisitorsReport';
 import { DataTable, TableColumn } from '../common/DataTable';
 import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
@@ -24,6 +25,8 @@ interface SellerDashboardScreenProps {
   onAuthenticate: () => void;
   seller: SellerProfile;
   leads: ClientLead[];
+  /** Solo compras referidas con el código de este vendedor. */
+  sales: SaleRecord[];
   /** Solo visitas que llegaron con el código de este vendedor. */
   visits: VisitRecord[];
   commissions: CommissionRecord[];
@@ -40,6 +43,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   onAuthenticate,
   seller,
   leads,
+  sales,
   visits,
   commissions,
   commissionRate,
@@ -55,6 +59,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   const [leadFilter, setLeadFilter] = useState<'Todos' | 'Registrado' | 'Compró'>('Todos');
   const [leadSearch, setLeadSearch] = useState('');
 
+  const [historyLead, setHistoryLead] = useState<ClientLead | null>(null);
   const [profileForm, setProfileForm] = useState<SellerProfile>(seller);
   const [profileSaved, setProfileSaved] = useState(false);
 
@@ -412,12 +417,24 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
             />
           </div>
 
+          <p className="text-xs text-[#6B7280]">
+            Haz clic en un cliente para ver el historial de sus compras referidas por ti.
+          </p>
           <DataTable
             columns={leadColumns}
             data={filteredLeads}
             keyExtractor={(row) => row.id}
+            onRowClick={setHistoryLead}
           />
         </div>
+      )}
+
+      {historyLead && (
+        <ClientPaymentHistory
+          client={historyLead}
+          sales={sales.filter((s) => s.studentName === historyLead.name)}
+          onClose={() => setHistoryLead(null)}
+        />
       )}
 
       {section === 'visitantes' && <VisitorsReport visits={visits} />}

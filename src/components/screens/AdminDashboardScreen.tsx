@@ -33,6 +33,7 @@ import {
   VisitRecord
 } from '../../types/campus';
 import { exportReportCsv, exportReportPdf, ReportBreakdownRow, ReportData } from '../../utils/reportExport';
+import { ClientPaymentHistory } from '../common/ClientPaymentHistory';
 import { VisitorsReport } from '../common/VisitorsReport';
 import { DataTable, TableColumn } from '../common/DataTable';
 import { SidebarItem, SidebarLayout } from '../common/SidebarLayout';
@@ -110,6 +111,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [salesCourse, setSalesCourse] = useState('todos');
   const [salesMethod, setSalesMethod] = useState<'todos' | PaymentMethod>('todos');
   const [salesSeller, setSalesSeller] = useState('todos');
+  const [historyStudent, setHistoryStudent] = useState<StudentRecord | null>(null);
   const [selectedSale, setSelectedSale] = useState<SaleRecord | null>(null);
   const [auditFilter, setAuditFilter] = useState<'todas' | AuditAction>('todas');
   const emptyNewCourse = {
@@ -210,8 +212,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     if (!iso) return true;
     return (!dateFrom || iso >= dateFrom) && (!dateTo || iso <= dateTo);
   };
+  // Los reportes cuentan solo ventas cobradas (no pendientes ni reembolsadas).
   const filteredSales = sales.filter(
     (s) =>
+      s.status === 'Pagado' &&
       inRange(s.date) &&
       (reportCourse === 'todos' || s.courseTitle === reportCourseTitle) &&
       (reportMethod === 'todos' || s.paymentMethod === reportMethod)
@@ -306,7 +310,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       matchesSeller
     );
   });
-  const salesTotal = salesFiltered.reduce((acc, sale) => acc + sale.amount, 0);
+  const salesTotal = salesFiltered
+    .filter((sale) => sale.status === 'Pagado')
+    .reduce((acc, sale) => acc + sale.amount, 0);
+  const salesPaidCount = salesFiltered.filter((sale) => sale.status === 'Pagado').length;
   const salesFiltersActive =
     !!salesFrom || !!salesTo || salesCourse !== 'todos' || salesMethod !== 'todos' || salesSeller !== 'todos';
   const clearSalesFilters = () => {
@@ -343,6 +350,23 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       key: 'code',
       header: 'Código acceso',
       render: (row) => <span className="tabular-nums text-xs font-medium">{row.accessCode}</span>
+    },
+    {
+      key: 'status',
+      header: 'Estado',
+      render: (row) => (
+        <span
+          className={`text-xs font-semibold ${
+            row.status === 'Pagado'
+              ? 'text-[#047857]'
+              : row.status === 'Pendiente'
+                ? 'text-[#B45309]'
+                : 'text-[#6B7280]'
+          }`}
+        >
+          {row.status}
+        </span>
+      )
     },
     {
       key: 'seller',
@@ -1163,10 +1187,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               <span>Limpiar filtros</span>
             </button>
           </div>
+          <p className="text-xs text-[#6B7280]">
+            Haz clic en un alumno para ver su historial de compras y pagos.
+          </p>
           <DataTable
             columns={studentColumns}
             data={filteredStudents}
             keyExtractor={(row) => row.id}
+            onRowClick={setHistoryStudent}
             emptyTitle="Ningún alumno coincide"
             emptyDescription="Prueba con otro nombre, cédula, correo o curso."
           />
@@ -1342,12 +1370,12 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
           <div className="bg-[#0B1F3A] text-white rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm">
-              {salesFiltersActive ? 'Total del período filtrado' : 'Total del período (todas las ventas)'}
+              {salesFiltersActive ? 'Total cobrado del período filtrado' : 'Total cobrado del período'} (solo ventas pagadas)
             </p>
             <p className="font-display text-2xl font-bold tabular-nums">
               ${salesTotal.toFixed(2)}
               <span className="ml-2 text-xs font-normal text-white/70">
-                {salesFiltered.length} {salesFiltered.length === 1 ? 'venta' : 'ventas'}
+                {salesPaidCount} {salesPaidCount === 1 ? 'venta pagada' : 'ventas pagadas'} de {salesFiltered.length}
               </span>
             </p>
           </div>
@@ -1363,6 +1391,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         </div>
       )}
 
+      {historyStudent && (
+        <ClientPaymentHistory
+          client={historyStudent}
+          sales={sales.filter((sale) => sale.studentName === historyStudent.name)}
+          onClose={() => setHistoryStudent(null)}
+        />
+      )}
+
       {selectedSale &&
         (() => {
           const seller = sellerOfSale(selectedSale);
@@ -1376,6 +1412,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             ['Curso', selectedSale.courseTitle],
             ['Alcance', selectedSale.scopeLabel],
             ['Método de pago', methodLabels[selectedSale.paymentMethod]],
+            ['Estado del pago', selectedSale.status],
             ['Código de acceso', selectedSale.accessCode],
             ['Vendedor', seller ? `${seller.name} (${seller.email})` : 'Venta directa'],
             ['Código de referido', selectedSale.referralCode ?? '—']

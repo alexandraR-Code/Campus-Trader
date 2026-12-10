@@ -291,6 +291,8 @@ export default function App() {
       paymentMethod: method,
       accessCode,
       referralCode,
+      // Las transferencias quedan pendientes hasta verificar el depósito.
+      status: method === 'transferencia' ? 'Pendiente' : 'Pagado',
       date: '05 Dic 2026'
     };
     setSales((prev) => [newSale, ...prev]);
@@ -499,6 +501,9 @@ export default function App() {
         }}
         seller={primarySeller}
         leads={sellerLeads}
+        sales={sales.filter(
+          (s) => s.referralCode?.toUpperCase() === primarySeller.referralCode.toUpperCase()
+        )}
         visits={visits.filter(
           (v) => v.referralCode?.toUpperCase() === primarySeller.referralCode.toUpperCase()
         )}

@@ -62,6 +62,32 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
     purchasedModuleIds: [],
     completedLessonIds: ['les-tc-1-1', 'les-tc-1-2', 'les-cr-1-1'],
     joinedAt: '19 Nov 2026'
+  },
+  {
+    id: 'stu-4',
+    name: 'Paula Gómez Restrepo',
+    cedula: '1014889231',
+    email: 'paula.gomez@ejemplo.com',
+    phone: '+57 310 554 7782',
+    referralCodeUsed: 'PARTNER-CAMILO26',
+    accessCode: 'CT-ALUM-6120',
+    purchasedCourseIds: ['course-trading-cero'],
+    purchasedModuleIds: ['mod-fx-1'],
+    completedLessonIds: ['les-tc-1-1'],
+    joinedAt: '01 Dic 2026'
+  },
+  {
+    id: 'stu-5',
+    name: 'Carlos Andrade',
+    cedula: '0912345678',
+    email: 'carlos.andrade@ejemplo.com',
+    phone: '+593 98 771 2045',
+    referralCodeUsed: 'PARTNER-MARIANA',
+    accessCode: 'CT-ALUM-6288',
+    purchasedCourseIds: ['course-criptomonedas'],
+    purchasedModuleIds: [],
+    completedLessonIds: [],
+    joinedAt: '28 Nov 2026'
   }
 ];
 
@@ -217,6 +243,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     amount: 95,
     paymentMethod: 'payphone',
     accessCode: 'CT-2026-1107-MOD',
+    status: 'Pagado',
     date: '06 Dic 2026'
   },
   {
@@ -227,6 +254,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     amount: 16,
     paymentMethod: 'paypal',
     accessCode: 'CT-2026-1106-LES',
+    status: 'Reembolsado',
     date: '05 Dic 2026'
   },
   {
@@ -237,6 +265,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     amount: 75,
     paymentMethod: 'transferencia',
     accessCode: 'CT-2026-1105-MOD',
+    status: 'Pendiente',
     date: '20 Nov 2026'
   },
   {
@@ -248,6 +277,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     paymentMethod: 'payphone',
     accessCode: 'CT-2026-9914',
     referralCode: 'PARTNER-CAMILO26',
+    status: 'Pagado',
     date: '02 Dic 2026'
   },
   {
@@ -259,6 +289,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     paymentMethod: 'paypal',
     accessCode: 'CT-2026-8832',
     referralCode: 'PARTNER-MARIANA',
+    status: 'Pagado',
     date: '03 Dic 2026'
   },
   {
@@ -270,6 +301,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     paymentMethod: 'transferencia',
     accessCode: 'CT-2026-7741',
     referralCode: 'PARTNER-CAMILO26',
+    status: 'Pagado',
     date: '03 Nov 2026'
   },
   {
@@ -281,6 +313,7 @@ export const INITIAL_SALES: SaleRecord[] = [
     paymentMethod: 'paypal',
     accessCode: 'CT-2026-4829',
     referralCode: 'PARTNER-CAMILO26',
+    status: 'Pagado',
     date: '15 Oct 2026'
   }
 ];
