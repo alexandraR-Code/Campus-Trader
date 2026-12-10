@@ -68,8 +68,12 @@ export function DataTable<T>({
                     : undefined
                 }
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`hover:bg-slate-50/60 transition-colors ${
-                  onRowClick ? 'cursor-pointer focus:outline-none focus:bg-slate-50' : ''
+                // Resalte de fila común a todas las tablas: tono suave del verde de marca.
+                // Solo cambia el color de fondo (sin bordes ni padding) para no mover la fila.
+                className={`bg-transparent hover:bg-[#047857]/[0.08] transition-colors duration-150 motion-reduce:transition-none ${
+                  onRowClick
+                    ? 'cursor-pointer focus:outline-none focus-visible:bg-[#047857]/[0.08] focus-visible:shadow-[inset_3px_0_0_#047857]'
+                    : ''
                 }`}
               >
                 {columns.map((col) => (
