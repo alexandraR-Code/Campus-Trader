@@ -254,6 +254,24 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   };
   const salesByCourse = groupSales((s) => s.courseTitle);
   const salesByMethod = groupSales((s) => methodLabels[s.paymentMethod] ?? s.paymentMethod);
+  const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const salesByMonth = (() => {
+    const map = new Map<string, { label: string; count: number; amount: number }>();
+    filteredSales.forEach((s) => {
+      const iso = toIsoDate(s.date);
+      if (!iso) return;
+      const key = iso.slice(0, 7);
+      const row =
+        map.get(key) ??
+        { label: `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key.slice(2, 4)}`, count: 0, amount: 0 };
+      row.count += 1;
+      row.amount += s.amount;
+      map.set(key, row);
+    });
+    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v);
+  })();
+  const maxMonthAmount = Math.max(1, ...salesByMonth.map((m) => m.amount));
+  const DONUT_COLORS = ['#0B1F3A', '#047857', '#F5B700', '#B45309', '#6B7280'];
   const totalSalesAmount = filteredSales.reduce((acc, s) => acc + s.amount, 0);
   const averageTicket = filteredSales.length ? totalSalesAmount / filteredSales.length : 0;
 
@@ -280,6 +298,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     },
     byCourse: salesByCourse,
     byMethod: salesByMethod,
+    byMonth: salesByMonth,
     sales: filteredSales.map((s) => ({
       date: s.date,
       student: s.studentName,
@@ -415,7 +434,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     .reduce((acc, c) => acc + c.commissionAmount, 0);
 
   const sidebarItems: SidebarItem[] = [
-    { id: 'reportes', label: 'Resumen y reportes', icon: <BarChart3 className="w-4 h-4" strokeWidth={1.75} /> },
+    { id: 'reportes', label: 'Estadísticas de ventas', icon: <BarChart3 className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'productos', label: 'Productos y precios', icon: <BookOpen className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'alumnos', label: 'Alumnos', icon: <GraduationCap className="w-4 h-4" strokeWidth={1.75} /> },
     { id: 'vendedores', label: 'Vendedores', icon: <Users className="w-4 h-4" strokeWidth={1.75} /> },
@@ -764,7 +783,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">Resumen de ventas</h2>
+            <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">Estadísticas de ventas</h2>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -788,86 +807,173 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Ventas totales</p>
-              <p className="font-display text-2xl font-bold text-[#0B1F3A] mt-1 tabular-nums">
-                ${totalSalesAmount.toFixed(2)}
-              </p>
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            {[
+              { label: 'Ventas totales', value: `$${totalSalesAmount.toFixed(2)}`, icon: <DollarSign className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#0B1F3A]/10 text-[#0B1F3A]' },
+              { label: 'Ventas confirmadas', value: String(filteredSales.length), icon: <CheckCircle2 className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#047857]/10 text-[#047857]' },
+              { label: 'Ticket promedio', value: `$${averageTicket.toFixed(2)}`, icon: <Receipt className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#F5B700]/20 text-[#92400E]' },
+              { label: 'Comisiones pendientes', value: `$${totalCommissionsPending.toFixed(2)}`, icon: <Clock className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#B45309]/10 text-[#B45309]' }
+            ].map((kpi) => (
+              <div key={kpi.label} className="bg-white border border-slate-200 rounded-xl p-5 flex items-center gap-4">
+                <span className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${kpi.tone}`}>
+                  {kpi.icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-[#6B7280]">{kpi.label}</p>
+                  <p className="font-display text-xl font-bold text-[#0B1F3A] mt-0.5 tabular-nums truncate">
+                    {kpi.value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+              <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Evolución de ventas por mes</h3>
+              <p className="text-xs text-[#6B7280] mb-2">Monto cobrado en cada mes</p>
+              {salesByMonth.length === 0 ? (
+                <p className="text-xs text-[#6B7280] py-10 text-center">Sin ventas para estos filtros.</p>
+              ) : (
+                <div className="flex items-end gap-3 h-56 pt-4 border-b border-slate-200">
+                  {salesByMonth.map((m) => (
+                    <div key={m.label} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+                      <span className="text-[11px] font-semibold text-[#0B1F3A] tabular-nums mb-1">
+                        ${m.amount.toFixed(0)}
+                      </span>
+                      <div
+                        className="w-full max-w-[64px] rounded-t bg-[#047857]"
+                        style={{ height: `${Math.max(4, (m.amount / maxMonthAmount) * 80)}%` }}
+                        title={`${m.label}: ${m.count} ventas · $${m.amount.toFixed(2)}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {salesByMonth.length > 0 && (
+                <div className="flex gap-3 pt-1.5">
+                  {salesByMonth.map((m) => (
+                    <span key={m.label} className="flex-1 text-center text-[11px] text-[#6B7280]">
+                      {m.label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Ventas confirmadas</p>
-              <p className="font-display text-2xl font-bold text-[#047857] mt-1 tabular-nums">
-                {filteredSales.length}
-              </p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-[#6B7280]">Ticket promedio</p>
-              <p className="font-display text-2xl font-bold text-[#0B1F3A] mt-1 tabular-nums">
-                ${averageTicket.toFixed(2)}
-              </p>
+
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5">
+              <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Ventas por método de pago</h3>
+              <p className="text-xs text-[#6B7280] mb-4">Participación sobre el total</p>
+              {salesByMethod.length === 0 || totalSalesAmount === 0 ? (
+                <p className="text-xs text-[#6B7280] py-10 text-center">Sin ventas para estos filtros.</p>
+              ) : (
+                <div className="flex flex-col items-center gap-4">
+                  <div className="relative w-36 h-36">
+                    <svg viewBox="0 0 42 42" className="w-full h-full -rotate-90" role="img" aria-label="Ventas por método de pago">
+                      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#F1F5F9" strokeWidth="6" />
+                      {(() => {
+                        let offset = 0;
+                        return salesByMethod.map((row, i) => {
+                          const pct = (row.amount / totalSalesAmount) * 100;
+                          const el = (
+                            <circle
+                              key={row.label}
+                              cx="21"
+                              cy="21"
+                              r="15.915"
+                              fill="none"
+                              stroke={DONUT_COLORS[i % DONUT_COLORS.length]}
+                              strokeWidth="6"
+                              strokeDasharray={`${pct} ${100 - pct}`}
+                              strokeDashoffset={-offset}
+                            />
+                          );
+                          offset += pct;
+                          return el;
+                        });
+                      })()}
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="font-display text-lg font-bold text-[#0B1F3A] tabular-nums">
+                        {filteredSales.length}
+                      </span>
+                      <span className="text-[10px] text-[#6B7280]">ventas</span>
+                    </div>
+                  </div>
+                  <ul className="w-full space-y-2 text-xs">
+                    {salesByMethod.map((row, i) => (
+                      <li key={row.label} className="flex items-center gap-2">
+                        <span
+                          className="w-2.5 h-2.5 rounded-sm shrink-0"
+                          style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }}
+                        />
+                        <span className="text-[#1F2937] flex-1">
+                          {row.label} <span className="text-[#6B7280]">({row.count})</span>
+                        </span>
+                        <span className="font-semibold text-[#0B1F3A] tabular-nums">${row.amount.toFixed(2)}</span>
+                        <span className="text-[#6B7280] tabular-nums w-9 text-right">
+                          {((row.amount / totalSalesAmount) * 100).toFixed(0)}%
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {(
-              [
-                ['Ventas por curso', salesByCourse],
-                ['Ventas por método de pago', salesByMethod]
-              ] as const
-            ).map(([title, rows]) => (
-              <div key={title} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">{title}</h3>
-                {rows.length === 0 ? (
-                  <p className="text-xs text-[#6B7280]">Sin ventas para estos filtros.</p>
-                ) : (
-                  rows.map((row) => (
-                    <div key={row.label}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#1F2937]">
-                          {row.label} <span className="text-[#6B7280]">({row.count})</span>
-                        </span>
-                        <span className="font-semibold text-[#0B1F3A] tabular-nums">
-                          ${row.amount.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#047857]"
-                          style={{
-                            width: `${totalSalesAmount ? (row.amount / totalSalesAmount) * 100 : 0}%`
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Ventas por curso</h3>
+                <p className="text-xs text-[#6B7280]">Ordenadas de mayor a menor monto</p>
               </div>
-            ))}
+              {salesByCourse.length === 0 ? (
+                <p className="text-xs text-[#6B7280] py-6 text-center">Sin ventas para estos filtros.</p>
+              ) : (
+                salesByCourse.map((row) => (
+                  <div key={row.label}>
+                    <div className="flex justify-between gap-3 text-xs mb-1">
+                      <span className="text-[#1F2937] truncate">
+                        {row.label} <span className="text-[#6B7280]">({row.count})</span>
+                      </span>
+                      <span className="font-semibold text-[#0B1F3A] tabular-nums shrink-0">
+                        ${row.amount.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#047857]"
+                        style={{ width: `${totalSalesAmount ? (row.amount / totalSalesAmount) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">
-                Comisiones: pendientes vs pagadas
-              </h3>
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Comisiones</h3>
+                <p className="text-xs text-[#6B7280]">Pendientes vs pagadas</p>
+              </div>
               {(() => {
                 const total = totalCommissionsPaid + totalCommissionsPending;
                 const paidPct = total ? (totalCommissionsPaid / total) * 100 : 0;
                 return (
                   <>
+                    <p className="font-display text-3xl font-bold text-[#0B1F3A] tabular-nums">
+                      {paidPct.toFixed(0)}%
+                      <span className="text-xs font-normal text-[#6B7280] ml-2">liquidado</span>
+                    </p>
                     <div className="h-3 rounded-full bg-[#B45309]/25 overflow-hidden">
                       <div className="h-full bg-[#047857]" style={{ width: `${paidPct}%` }} />
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-[#047857] font-semibold">
-                        Pagadas ${totalCommissionsPaid.toFixed(2)}
-                      </span>
-                      <span className="text-[#B45309] font-semibold">
-                        Pendientes ${totalCommissionsPending.toFixed(2)}
-                      </span>
+                      <span className="text-[#047857] font-semibold">Pagadas ${totalCommissionsPaid.toFixed(2)}</span>
+                      <span className="text-[#B45309] font-semibold">Pendientes ${totalCommissionsPending.toFixed(2)}</span>
                     </div>
-                    <p className="text-xs text-[#6B7280]">
-                      {total ? `${paidPct.toFixed(0)}% liquidado del total generado` : 'Sin comisiones en este rango.'}
-                    </p>
+                    {!total && <p className="text-xs text-[#6B7280]">Sin comisiones en este rango.</p>}
                   </>
                 );
               })()}
