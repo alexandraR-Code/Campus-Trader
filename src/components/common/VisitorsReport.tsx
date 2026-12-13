@@ -171,7 +171,7 @@ export const VisitorsReport: React.FC<VisitorsReportProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-4">
         {[
           { label: 'Visitas', value: String(filtered.length), icon: <Eye className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#0B1F3A]/10 text-[#0B1F3A]' },
           { label: 'Visitantes únicos', value: String(uniqueVisitors.size), icon: <Users className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#F5B700]/20 text-[#92400E]' },
@@ -190,8 +190,8 @@ export const VisitorsReport: React.FC<VisitorsReportProps> = ({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+      <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-4">
+        <div className="@4xl:col-span-8 bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
           <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Visitas por día</h3>
           <p className="text-xs text-[#6B7280] mb-2">Últimos días con actividad</p>
           {visitsByDay.length === 0 ? (
@@ -221,7 +221,7 @@ export const VisitorsReport: React.FC<VisitorsReportProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5">
+        <div className="@4xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5">
           <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Registro de visitantes</h3>
           <p className="text-xs text-[#6B7280] mb-4">Únicos que se registraron vs no</p>
           {uniqueVisitors.size === 0 ? (

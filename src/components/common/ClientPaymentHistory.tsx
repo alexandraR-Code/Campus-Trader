@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { PaymentMethod, SalePaymentStatus, SaleRecord } from '../../types/campus';
 import { DataTable, TableColumn } from './DataTable';
@@ -77,7 +78,7 @@ export const ClientPaymentHistory: React.FC<ClientPaymentHistoryProps> = ({
     }
   ];
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
       onClick={onClose}
@@ -134,6 +135,7 @@ export const ClientPaymentHistory: React.FC<ClientPaymentHistoryProps> = ({
           emptyDescription="Este cliente aún no tiene pagos en el sistema."
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

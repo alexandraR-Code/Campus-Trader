@@ -110,7 +110,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
       headerAction={
         <div className="text-right">
           <p className="text-xs text-[#6B7280]">Código de acceso</p>
-          <p className="font-display text-xs sm:text-sm font-semibold text-[#0B1F3A] tabular-nums">
+          <p className="font-display text-xs @lg:text-sm font-semibold text-[#0B1F3A] tabular-nums">
             {student.accessCode}
           </p>
         </div>
@@ -139,7 +139,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 @xl:grid-cols-2 gap-6">
                 {unlockedCourses.map((course) => {
                   const prog = getCourseProgress(course);
                   const partialAccess = !student.purchasedCourseIds.includes(course.id);
@@ -211,7 +211,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-6">
                 {lockedCourses.map((course) => (
                   <div
                     key={course.id}
@@ -263,7 +263,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
       {section === 'clases' && (
         <div className="space-y-6">
           {/* Selector de curso activo */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col @lg:flex-row @lg:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <label htmlFor="classroom-course-select" className="text-xs font-medium text-[#6B7280] whitespace-nowrap">
                 Curso en pantalla:
@@ -304,9 +304,9 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
             })()}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-6 items-start">
             {/* Reproductor de video de ejemplo */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className="@4xl:col-span-7 space-y-4">
               {currentLesson && isModuleUnlocked(activeCourse.id, currentLesson.moduleId) ? (
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                   <div className="bg-[#0B1F3A] aspect-video relative flex flex-col justify-between p-6 text-white">
@@ -445,7 +445,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
             </div>
 
             {/* Lista de módulos y clases */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="@4xl:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-slate-200">
                 <h3 className="font-display text-base font-semibold text-[#0B1F3A]">
                   Módulos y clases del curso
@@ -534,7 +534,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
       )}
 
       {section === 'certificados' && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
               Certificados digitales emitidos
@@ -547,10 +547,10 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
           {certificates.map((cert) => (
             <article
               key={cert.id}
-              className="bg-white rounded-xl border-2 border-[#F5B700] p-6 sm:p-10 shadow-sm relative overflow-hidden"
+              className="bg-white rounded-xl border-2 border-[#F5B700] p-6 @lg:p-10 shadow-sm relative overflow-hidden"
             >
-              <div className="border border-[#F5B700]/45 rounded-lg p-6 sm:p-8 bg-gradient-to-br from-white via-[#FFFDF5] to-[#FEF9E6]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#F5B700]/30">
+              <div className="border border-[#F5B700]/45 rounded-lg p-6 @lg:p-8 bg-gradient-to-br from-white via-[#FFFDF5] to-[#FEF9E6]">
+                <div className="flex flex-col @lg:flex-row @lg:items-center justify-between gap-4 pb-6 border-b border-[#F5B700]/30">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-lg bg-[#0B1F3A] text-[#F5B700] flex items-center justify-center shrink-0">
                       <Award className="w-6 h-6" strokeWidth={1.75} />
@@ -578,7 +578,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
                   <p className="text-xs font-medium text-[#6B7280]">
                     Se otorga el presente certificado digital a
                   </p>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A]">
+                  <h3 className="font-display text-2xl @lg:text-3xl font-bold text-[#0B1F3A]">
                     {cert.studentName}
                   </h3>
                   <p className="text-xs text-[#6B7280] tabular-nums">
@@ -591,7 +591,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-6 border-t border-[#F5B700]/30 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-center sm:text-left">
+                <div className="pt-6 border-t border-[#F5B700]/30 grid grid-cols-1 @lg:grid-cols-3 gap-4 text-xs text-center @lg:text-left">
                   <div>
                     <p className="text-[#6B7280]">Fecha de emisión</p>
                     <p className="font-semibold text-[#0B1F3A] mt-0.5 tabular-nums">
@@ -602,7 +602,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
                     <p className="text-[#6B7280]">Docente titular</p>
                     <p className="font-semibold text-[#0B1F3A] mt-0.5">{cert.instructor}</p>
                   </div>
-                  <div className="sm:text-right">
+                  <div className="@lg:text-right">
                     <p className="text-[#6B7280]">Estado de validez</p>
                     <p className="font-semibold text-[#047857] mt-0.5">
                       Verificado y vigente
@@ -616,7 +616,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
       )}
 
       {section === 'perfil' && (
-        <div className="max-w-2xl bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="max-w-4xl bg-white border border-slate-200 rounded-xl p-6 @lg:p-8 space-y-6">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
               Perfil del estudiante
@@ -626,7 +626,7 @@ export const StudentClassroomScreen: React.FC<StudentClassroomScreenProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 gap-5 text-sm">
             <div>
               <p className="text-xs text-[#6B7280] mb-1">Nombre completo</p>
               <p className="font-medium text-[#1F2937]">{student.name}</p>

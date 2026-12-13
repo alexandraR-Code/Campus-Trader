@@ -104,11 +104,11 @@ export function DataTable<T>({
                     : undefined
                 }
                 tabIndex={onRowClick ? 0 : undefined}
-                // Resalte de fila común a todas las tablas: tono suave del verde de marca.
+                // Resalte de fila común a todas las tablas: tono suave del dorado del logo.
                 // Solo cambia el color de fondo (sin bordes ni padding) para no mover la fila.
-                className={`bg-transparent hover:bg-[#047857]/[0.08] transition-colors duration-150 motion-reduce:transition-none ${
+                className={`bg-transparent hover:bg-[#F5B700]/[0.18] hover:shadow-[inset_3px_0_0_#F5B700] transition-colors duration-150 motion-reduce:transition-none ${
                   onRowClick
-                    ? 'cursor-pointer focus:outline-none focus-visible:bg-[#047857]/[0.08] focus-visible:shadow-[inset_3px_0_0_#047857]'
+                    ? 'cursor-pointer focus:outline-none focus-visible:bg-[#F5B700]/[0.18] focus-visible:shadow-[inset_3px_0_0_#F5B700]'
                     : ''
                 }`}
               >
@@ -134,7 +134,7 @@ export function DataTable<T>({
       </div>
 
       {showFooter && (
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-[#6B7280]">
+        <div className="flex flex-col @4xl:flex-row @4xl:items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-[#6B7280]">
           <p className="tabular-nums" aria-live="polite">
             Mostrando {startIndex + 1} a {startIndex + pageRows.length} de {total} registros
           </p>

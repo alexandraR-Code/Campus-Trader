@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   BarChart3,
@@ -142,7 +143,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 @lg:p-8 space-y-6">
           <button
             type="button"
             onClick={onBackToSite}
@@ -718,7 +719,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       }
     >
       {section === 'reportes' && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
             <div>
               <label className="block text-xs text-[#6B7280] mb-1">Desde</label>
@@ -807,7 +808,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-4">
             {[
               { label: 'Ventas totales', value: `$${totalSalesAmount.toFixed(2)}`, icon: <DollarSign className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#0B1F3A]/10 text-[#0B1F3A]' },
               { label: 'Ventas confirmadas', value: String(filteredSales.length), icon: <CheckCircle2 className="w-5 h-5" strokeWidth={1.75} />, tone: 'bg-[#047857]/10 text-[#047857]' },
@@ -828,8 +829,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+          <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-4">
+            <div className="@4xl:col-span-8 bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
               <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Evolución de ventas por mes</h3>
               <p className="text-xs text-[#6B7280] mb-2">Monto cobrado en cada mes</p>
               {salesByMonth.length === 0 ? (
@@ -861,7 +862,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               )}
             </div>
 
-            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5">
+            <div className="@4xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5">
               <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Ventas por método de pago</h3>
               <p className="text-xs text-[#6B7280] mb-4">Participación sobre el total</p>
               {salesByMethod.length === 0 || totalSalesAmount === 0 ? (
@@ -922,8 +923,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-4">
+            <div className="@4xl:col-span-8 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
               <div>
                 <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Ventas por curso</h3>
                 <p className="text-xs text-[#6B7280]">Ordenadas de mayor a menor monto</p>
@@ -952,7 +953,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               )}
             </div>
 
-            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <div className="@4xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
               <div>
                 <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">Comisiones</h3>
                 <p className="text-xs text-[#6B7280]">Pendientes vs pagadas</p>
@@ -1030,9 +1031,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 setNewCourse(emptyNewCourse);
                 setShowNewCourse(false);
               }}
-              className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
+              className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 @lg:grid-cols-2 gap-4"
             >
-              <div className="sm:col-span-2">
+              <div className="@lg:col-span-2">
                 <label className="block text-xs text-[#6B7280] mb-1">Título</label>
                 <input
                   required
@@ -1041,7 +1042,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   className="w-full px-3 py-2 rounded border border-slate-200 text-sm"
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div className="@lg:col-span-2">
                 <label className="block text-xs text-[#6B7280] mb-1">Descripción corta</label>
                 <input
                   required
@@ -1071,7 +1072,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   ))}
                 </select>
               </div>
-              <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
+              <div className="flex flex-wrap items-end gap-3 @lg:col-span-2">
                 {(
                   [
                     ['fullPrice', 'Curso ($)'],
@@ -1117,7 +1118,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   key={course.id}
                   className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex flex-col @lg:flex-row @lg:items-center justify-between gap-4">
                     <div>
                       <p className="text-xs text-[#6B7280]">
                         Nivel {course.level} · {course.totalModules} módulos · {course.totalLessons} clases
@@ -1129,14 +1130,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                             value={priceDraft.title}
                             onChange={(e) => setPriceDraft({ ...priceDraft, title: e.target.value })}
                             aria-label="Título del producto"
-                            className="w-full sm:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-sm font-semibold"
+                            className="w-full @lg:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-sm font-semibold"
                           />
                           <input
                             type="text"
                             value={priceDraft.subtitle}
                             onChange={(e) => setPriceDraft({ ...priceDraft, subtitle: e.target.value })}
                             aria-label="Subtítulo del producto"
-                            className="w-full sm:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-xs"
+                            className="w-full @lg:w-80 px-2.5 py-1.5 rounded border border-slate-200 text-xs"
                           />
                         </div>
                       ) : (
@@ -1360,9 +1361,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       )}
 
       {section === 'comisiones' && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Configuración de porcentaje de comisión */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 max-w-xl space-y-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 max-w-3xl space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-[#0B1F3A] text-[#F5B700] flex items-center justify-center shrink-0">
                 <Percent className="w-5 h-5" strokeWidth={1.75} />
@@ -1557,7 +1558,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             ['Vendedor', seller ? `${seller.name} (${seller.email})` : 'Venta directa'],
             ['Código de referido', selectedSale.referralCode ?? '—']
           ];
-          return (
+          return createPortal(
             <div
               className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
               onClick={() => setSelectedSale(null)}
@@ -1594,7 +1595,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   ))}
                 </dl>
               </div>
-            </div>
+            </div>,
+            document.body
           );
         })()}
 
@@ -1610,7 +1612,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
       {section === 'auditoria' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex flex-col @lg:flex-row @lg:items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
                 Auditoría ({visibleAudit.length})

@@ -69,7 +69,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 @lg:p-8 space-y-6">
           <button
             type="button"
             onClick={onBackToSite}
@@ -302,9 +302,9 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
       }
     >
       {section === 'resumen' && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* 4 KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-[#6B7280]">Clientes registrados</p>
               <p className="font-display text-2xl font-bold text-[#0B1F3A] mt-1 tabular-nums">
@@ -342,7 +342,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 @4xl:grid-cols-2 gap-4">
               <div className="p-3.5 rounded-lg bg-[#F5F7FA] border border-slate-200 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs text-[#6B7280]">Enlace de referido</p>
@@ -411,7 +411,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
 
       {section === 'clientes' && (
         <div className="space-y-5">
-          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col @lg:flex-row @lg:items-center justify-between gap-4">
             <div className="flex items-center gap-1 p-1 bg-[#F5F7FA] rounded-lg">
               {(['Todos', 'Registrado', 'Compró'] as const).map((status) => (
                 <button
@@ -446,7 +446,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
               value={leadSearch}
               onChange={(e) => setLeadSearch(e.target.value)}
               placeholder="Buscar por nombre, correo o cédula..."
-              className="w-full sm:w-72 px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]"
+              className="w-full @lg:w-72 px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]"
             />
           </div>
 
@@ -474,7 +474,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
 
       {section === 'comisiones' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-[#6B7280]">Total pagado histórico</p>
               <p className="font-display text-2xl font-bold text-[#047857] mt-1 tabular-nums">
@@ -505,7 +505,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
             setProfileSaved(true);
             setTimeout(() => setProfileSaved(false), 2500);
           }}
-          className="max-w-3xl bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6"
+          className="max-w-5xl bg-white border border-slate-200 rounded-xl p-6 @lg:p-8 space-y-6"
         >
           <div>
             <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
@@ -523,7 +523,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-[#1F2937] mb-1.5">
                 Nombre completo
@@ -574,7 +574,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
                 <span>Documento verificado</span>
               </span>
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-lg p-4">
+            <div className="flex flex-col @lg:flex-row @lg:items-center justify-between gap-4 bg-white border border-slate-200 rounded-lg p-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-9 rounded bg-[#0B1F3A]/10 text-[#0B1F3A] flex items-center justify-center shrink-0">
                   <FileImage className="w-5 h-5" strokeWidth={1.75} />
@@ -608,7 +608,7 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({
             <h3 className="font-display text-sm font-semibold text-[#0B1F3A]">
               Datos bancarios para pago de comisiones
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 @lg:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-medium text-[#1F2937] mb-1.5">Banco</label>
                 <input
