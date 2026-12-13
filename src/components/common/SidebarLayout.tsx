@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LogOut, Menu, X, ArrowLeft, PanelLeftClose, PanelLeftOpen, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { LogOut, Menu, X, ArrowLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 export interface SidebarItem {
@@ -155,25 +155,6 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
             <p className="text-xs text-slate-400 truncate">{userMeta}</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            {collapsible && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  setMode(minimized ? 'pinned' : 'minimized');
-                  e.currentTarget.blur();
-                }}
-                title={minimized ? 'Expandir menú' : 'Minimizar menú'}
-                aria-label={minimized ? 'Expandir menú lateral' : 'Minimizar menú lateral'}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {minimized ? (
-                  <ChevronsRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                ) : (
-                  <ChevronsLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                )}
-                <span className={fade}>{minimized ? 'Expandir menú' : 'Minimizar menú'}</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={onBackToSite}
