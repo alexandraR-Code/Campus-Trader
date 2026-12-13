@@ -143,7 +143,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 @lg:p-8 space-y-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           <button
             type="button"
             onClick={onBackToSite}

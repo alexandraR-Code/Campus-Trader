@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { ScreenId } from '../../types/campus';
 import { BrandLogo } from '../common/BrandLogo';
 
@@ -18,6 +18,12 @@ const NAV_ITEMS: { id: ScreenId; label: string }[] = [
   { id: 'careers', label: 'Trabaja con nosotros' },
   { id: 'partner', label: 'Conviértete en partner' },
   { id: 'contact', label: 'Contáctanos' }
+];
+
+const MOBILE_GROUPS: { title: string; ids: ScreenId[] }[] = [
+  { title: 'Explorar', ids: ['home', 'catalog', 'about'] },
+  { title: 'Novedades', ids: ['newsletters', 'news'] },
+  { title: 'Únete', ids: ['careers', 'partner', 'contact'] }
 ];
 
 export const PublicNavbar: React.FC<PublicNavbarProps> = ({
@@ -76,10 +82,25 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </button>
         </div>
 
+        <div className="xl:hidden flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenAuth('login')}
+            className="px-3 py-1.5 text-[13px] font-medium text-[#0B1F3A] hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Ingresar
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenAuth('register')}
+            className="px-3 py-1.5 text-[13px] font-medium text-white bg-[#047857] hover:bg-[#065F46] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Inscríbete
+          </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="xl:hidden p-2 rounded-lg border border-slate-200 text-[#0B1F3A] hover:bg-slate-50 cursor-pointer"
+          className="p-2 rounded-lg border border-slate-200 text-[#0B1F3A] hover:bg-slate-50 cursor-pointer"
           aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
         >
           {mobileMenuOpen ? (
@@ -88,50 +109,51 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Menu className="w-5 h-5" strokeWidth={1.75} />
           )}
         </button>
+        </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const active = currentScreen === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleLinkClick(item.id)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#F5F7FA] text-[#0B1F3A] font-semibold'
-                    : 'text-[#1F2937] hover:bg-slate-50'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-          <div className="pt-3 mt-3 border-t border-slate-200 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAuth('login');
-              }}
-              className="flex-1 py-2.5 text-sm font-medium text-[#0B1F3A] border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
-            >
-              Ingresar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAuth('register');
-              }}
-              className="flex-1 py-2.5 text-sm font-medium text-white bg-[#047857] rounded-lg hover:bg-[#065F46] cursor-pointer"
-            >
-              Inscríbete
-            </button>
+        <nav
+          className="xl:hidden bg-white border-t border-slate-200 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto"
+          aria-label="Menú móvil"
+        >
+          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-3 space-y-4">
+            {MOBILE_GROUPS.map((group) => (
+              <div key={group.title}>
+                <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                  {group.title}
+                </p>
+                <div className="space-y-0.5">
+                  {group.ids.map((id) => {
+                    const item = NAV_ITEMS.find((n) => n.id === id)!;
+                    const active =
+                      currentScreen === item.id ||
+                      (item.id === 'catalog' && currentScreen === 'course-detail');
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleLinkClick(item.id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#047857]/10 text-[#047857] font-semibold'
+                            : 'text-[#1F2937] font-medium hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronRight
+                          className={`w-4 h-4 ${active ? 'text-[#047857]' : 'text-slate-300'}`}
+                          strokeWidth={1.75}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
